@@ -20,8 +20,9 @@
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html { scroll-behavior: smooth; }
-body { margin: 0; background: var(--navy-900); color: #fff; font-family: Inter, system-ui, sans-serif; overflow-x: hidden; }
+body { margin: 0; background: var(--navy-900); color: #fff; font-family: Inter, system-ui, sans-serif; overflow-x: hidden; overflow-x: clip; }
 img { display: block; }
 a { color: var(--gold); }
 a:hover { color: #ffd54d; }
@@ -56,7 +57,7 @@ input:focus, button:focus-visible, a:focus-visible { outline: 3px solid var(--go
   .rv { opacity: 1; transform: none; }
 }
 
-.page { overflow: hidden; }
+.page { overflow: hidden; overflow: clip; }
 .wrap { max-width: 1180px; margin: 0 auto; }
 .eyebrow { font-size: 13px; font-weight: 800; letter-spacing: 3px; color: var(--gold); }
 .eyebrow--dark { color: var(--gold-text); }
@@ -198,7 +199,7 @@ input:focus, button:focus-visible, a:focus-visible { outline: 3px solid var(--go
 .chiapas__head h2 { font-size: clamp(44px, 5vw, 76px); }
 .chiapas__head p { margin: 14px auto 0; max-width: 640px; color: var(--ink-soft); }
 .panels { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 50px; height: 520px; }
-.pnl { flex: 1 1 200px; position: relative; border-radius: 28px; overflow: hidden; min-width: 0; transition: flex .7s cubic-bezier(.2,.7,.2,1); }
+.pnl { flex: 1 1 0; position: relative; border-radius: 28px; overflow: hidden; min-width: 0; transition: flex .7s cubic-bezier(.2,.7,.2,1); }
 .pnl:hover, .pnl:focus-within { flex: 2.8 1 0; }
 .pnl__photo { position: absolute; inset: 0; display: flex; align-items: flex-start; justify-content: center; padding-top: 30px; font-weight: 700; }
 .pnl__shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,40,0) 40%, rgba(0,0,40,.85) 100%); }
