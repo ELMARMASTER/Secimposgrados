@@ -189,7 +189,7 @@ input:focus, button:focus-visible, a:focus-visible { outline: 3px solid var(--go
 .slot { display: flex; align-items: center; justify-content: center; font-weight: 700; }
 .venue__video { margin-top: 32px; width: 100%; aspect-ratio: 16 / 9; border-radius: 24px; background: var(--navy-400); color: var(--on-navy-mute); }
 .venue__map-col { flex: 1 1 460px; min-width: 0; position: relative; }
-.venue__map { width: 100%; aspect-ratio: 1 / 1; border-radius: 32px; background: #e9e6da; color: var(--navy-800); }
+.venue__map { width: 100%; aspect-ratio: 1 / 1; border-radius: 32px; background: #e9e6da; color: var(--navy-800); border: 0; display: block; }
 .venue__pin { position: absolute; left: 50%; top: 46%; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%; background: var(--gold); border: 4px solid var(--navy-800); animation: pulse 1.8s infinite; }
 
 /* Chiapas */
