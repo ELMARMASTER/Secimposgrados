@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Clausura de Posgrados SECIM 2027</title>
+<meta name="claude:search" content="Página de confirmación de asistencia para una ceremonia de clausura de posgrados, en español. Los egresados buscan su matrícula, eligen acompañantes y ven un pase digital con código QR. Diseño azul marino y dorado con mascota león, cuenta regresiva, programa, sede, lugares turísticos y preguntas frecuentes. Similar a una landing page de evento o invitación de graduación.">
 <meta name="description" content="Confirma tu asistencia a la Clausura de Posgrados 2027 de la Universidad SECIM. Domingo 16 de mayo de 2027, Tuxtla Gutiérrez, Chiapas.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -183,7 +184,8 @@
       <h2>[Nombre de la sede]</h2>
       <p class="lead">[Dirección del recinto], Tuxtla Gutiérrez, Chiapas.<br>Domingo 16 de mayo de 2027 · [Hora de inicio]</p>
       <div class="venue__ctas">
-        <a href="#sede" class="btn btn--gold btn--md lift">
+        <!-- Cambia data-destino por la dirección real del recinto: el botón abrirá la ruta en Google Maps. -->
+        <a href="#sede" class="btn btn--gold btn--md lift" data-destino="[Dirección del recinto], Tuxtla Gutiérrez, Chiapas" target="_blank" rel="noopener">
           <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Cómo llegar</a>
         <a href="#sede" class="btn btn--ghost btn--md lift">
           <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Agregar al calendario</a>
@@ -205,45 +207,130 @@
       <h2 class="section-title">Quédate un día más</h2>
       <p class="lead">Muchos de nuestros egresados vienen de otros estados. Aprovecha el viaje y conoce los lugares que hacen único a Chiapas.</p>
     </div>
-    <div class="panels rv">
-      <div class="pnl pnl--sumidero" tabindex="0">
-        <div class="pnl__photo">Foto Cañón del Sumidero</div>
+
+    <!-- Cada panel abre su ficha (place-detail) con recomendaciones y «Cómo llegar». -->
+    <div class="panels rv" id="panels">
+      <div class="pnl pnl--sumidero" data-place="sumidero">
+        <img class="pnl__photo" src="assets/canon-del-sumidero.jpg" alt="El río Grijalva entre las paredes del Cañón del Sumidero" loading="lazy">
         <div class="pnl__shade"></div>
         <div class="pnl__text">
           <div class="pnl__dist">A 30 MIN · APROX.</div>
           <h3 class="pnl__name">Cañón del Sumidero</h3>
           <div class="pnl__desc">Paredes de más de mil metros. Recórrelo en lancha desde Chiapa de Corzo o visita sus miradores.</div>
+          <span class="pnl__more" aria-hidden="true">Ver qué hacer <span class="pnl__chev">+</span></span>
         </div>
+        <button type="button" class="pnl__btn" aria-expanded="false" aria-controls="det-sumidero"><span class="sr">Ver qué hacer en Cañón del Sumidero</span></button>
       </div>
-      <div class="pnl pnl--corzo" tabindex="0">
-        <div class="pnl__photo">Foto Chiapa de Corzo</div>
+      <section class="place-detail" id="det-sumidero" aria-label="Qué hacer en Cañón del Sumidero" hidden>
+        <div class="place-detail__head">
+          <div>
+            <div class="place-detail__dist">A 30 MIN · APROX. DESDE TUXTLA</div>
+            <h3 class="place-detail__title">Qué hacer en Cañón del Sumidero</h3>
+          </div>
+          <button type="button" class="place-detail__close" aria-label="Cerrar">×</button>
+        </div>
+        <div class="place-detail__body">
+          <ul>
+            <li><strong>Paseo en lancha</strong> por el río Grijalva desde el embarcadero de Chiapa de Corzo; dura unas 2 horas.</li>
+            <li><strong>Ruta de los miradores</strong> desde Tuxtla, para ver el cañón desde arriba.</li>
+            <li>Busca la formación del <strong>Árbol de Navidad</strong> y fauna como cocodrilos, aves y monos.</li>
+          </ul>
+          <a class="place-detail__go lift" data-destino="Cañón del Sumidero, Chiapas" href="https://www.google.com/maps/search/?api=1&amp;query=Ca%C3%B1%C3%B3n%20del%20Sumidero%2C%20Chiapas" target="_blank" rel="noopener">
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Cómo llegar</a>
+        </div>
+      </section>
+
+      <div class="pnl pnl--corzo" data-place="corzo">
+        <img class="pnl__photo" src="assets/chiapa-de-corzo.jpg" alt="La Pila, fuente colonial de ladrillo en la plaza de Chiapa de Corzo" loading="lazy">
         <div class="pnl__shade"></div>
         <div class="pnl__text">
           <div class="pnl__dist">A 20 MIN · APROX.</div>
           <h3 class="pnl__name">Chiapa de Corzo</h3>
           <div class="pnl__desc">Pueblo Mágico con su fuente colonial, la tradición de los Parachicos y comida típica junto al río.</div>
+          <span class="pnl__more" aria-hidden="true">Ver qué hacer <span class="pnl__chev">+</span></span>
         </div>
+        <button type="button" class="pnl__btn" aria-expanded="false" aria-controls="det-corzo"><span class="sr">Ver qué hacer en Chiapa de Corzo</span></button>
       </div>
-      <div class="pnl pnl--sancris" tabindex="0">
-        <div class="pnl__photo">Foto San Cristóbal</div>
+      <section class="place-detail" id="det-corzo" aria-label="Qué hacer en Chiapa de Corzo" hidden>
+        <div class="place-detail__head">
+          <div>
+            <div class="place-detail__dist">A 20 MIN · APROX. DESDE TUXTLA</div>
+            <h3 class="place-detail__title">Qué hacer en Chiapa de Corzo</h3>
+          </div>
+          <button type="button" class="place-detail__close" aria-label="Cerrar">×</button>
+        </div>
+        <div class="place-detail__body">
+          <ul>
+            <li><strong>La Pila</strong>, la fuente colonial de ladrillo en la plaza principal.</li>
+            <li><strong>Ex convento de Santo Domingo</strong> y un paseo por el malecón junto al río.</li>
+            <li>Prueba la <strong>pepita con tasajo</strong> y el <strong>cochito</strong>; en enero, la Fiesta Grande de los Parachicos.</li>
+          </ul>
+          <a class="place-detail__go lift" data-destino="Chiapa de Corzo, Chiapas" href="https://www.google.com/maps/search/?api=1&amp;query=Chiapa%20de%20Corzo%2C%20Chiapas" target="_blank" rel="noopener">
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Cómo llegar</a>
+        </div>
+      </section>
+
+      <div class="pnl pnl--sancris" data-place="sancris">
+        <img class="pnl__photo" src="assets/san-cristobal.jpg" alt="Calle empedrada con faroles al atardecer en San Cristóbal de las Casas" loading="lazy">
         <div class="pnl__shade"></div>
         <div class="pnl__text">
           <div class="pnl__dist">A 1 HORA · APROX.</div>
           <h3 class="pnl__name">San Cristóbal de las Casas</h3>
           <div class="pnl__desc">Calles empedradas, artesanías, cafés y el clima de los Altos de Chiapas.</div>
+          <span class="pnl__more" aria-hidden="true">Ver qué hacer <span class="pnl__chev">+</span></span>
         </div>
+        <button type="button" class="pnl__btn" aria-expanded="false" aria-controls="det-sancris"><span class="sr">Ver qué hacer en San Cristóbal de las Casas</span></button>
       </div>
-      <div class="pnl pnl--palenque" tabindex="0">
-        <div class="pnl__photo">Foto Palenque</div>
+      <section class="place-detail" id="det-sancris" aria-label="Qué hacer en San Cristóbal de las Casas" hidden>
+        <div class="place-detail__head">
+          <div>
+            <div class="place-detail__dist">A 1 HORA · APROX. DESDE TUXTLA</div>
+            <h3 class="place-detail__title">Qué hacer en San Cristóbal de las Casas</h3>
+          </div>
+          <button type="button" class="place-detail__close" aria-label="Cerrar">×</button>
+        </div>
+        <div class="place-detail__body">
+          <ul>
+            <li>Camina el <strong>andador Real de Guadalupe</strong> hasta el templo del Cerro de Guadalupe.</li>
+            <li><strong>Templo de Santo Domingo</strong> y su mercado de artesanías; la Catedral en el centro.</li>
+            <li>Café de los Altos, el <strong>Museo del Ámbar</strong> y una visita a San Juan Chamula y Zinacantán.</li>
+          </ul>
+          <a class="place-detail__go lift" data-destino="San Cristóbal de las Casas, Chiapas" href="https://www.google.com/maps/search/?api=1&amp;query=San%20Crist%C3%B3bal%20de%20las%20Casas%2C%20Chiapas" target="_blank" rel="noopener">
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Cómo llegar</a>
+        </div>
+      </section>
+
+      <div class="pnl pnl--palenque" data-place="palenque">
+        <img class="pnl__photo" src="assets/palenque.jpg" alt="Templo de las Inscripciones en la zona arqueológica de Palenque" loading="lazy">
         <div class="pnl__shade"></div>
         <div class="pnl__text">
           <div class="pnl__dist">ESCAPADA DE FIN DE SEMANA</div>
           <h3 class="pnl__name">Palenque</h3>
           <div class="pnl__desc">Zona arqueológica maya en plena selva, cerca de las cascadas de Agua Azul y Misol-Ha.</div>
+          <span class="pnl__more" aria-hidden="true">Ver qué hacer <span class="pnl__chev">+</span></span>
         </div>
+        <button type="button" class="pnl__btn" aria-expanded="false" aria-controls="det-palenque"><span class="sr">Ver qué hacer en Palenque</span></button>
       </div>
+      <section class="place-detail" id="det-palenque" aria-label="Qué hacer en Palenque" hidden>
+        <div class="place-detail__head">
+          <div>
+            <div class="place-detail__dist">5 A 6 HORAS EN CARRETERA DESDE TUXTLA</div>
+            <h3 class="place-detail__title">Qué hacer en Palenque</h3>
+          </div>
+          <button type="button" class="place-detail__close" aria-label="Cerrar">×</button>
+        </div>
+        <div class="place-detail__body">
+          <ul>
+            <li><strong>Zona arqueológica</strong>: el Templo de las Inscripciones, la tumba de Pakal y El Palacio.</li>
+            <li>El <strong>museo de sitio</strong> a la entrada de la zona.</li>
+            <li>Cascadas de <strong>Misol-Ha</strong> y <strong>Agua Azul</strong> de camino. Mejor dedícale un fin de semana.</li>
+          </ul>
+          <a class="place-detail__go lift" data-destino="Zona Arqueológica de Palenque, Chiapas" href="https://www.google.com/maps/search/?api=1&amp;query=Zona%20Arqueol%C3%B3gica%20de%20Palenque%2C%20Chiapas" target="_blank" rel="noopener">
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Cómo llegar</a>
+        </div>
+      </section>
     </div>
-    <p class="chiapas__note">Pasa el cursor sobre cada lugar para ver más. Tiempos aproximados desde Tuxtla Gutiérrez.</p>
+    <p class="chiapas__note">Haz clic en un lugar para ver qué hacer y cómo llegar. Tiempos aproximados desde Tuxtla Gutiérrez.</p>
   </div>
 </section>
 
@@ -252,7 +339,7 @@
   <div class="wrap faq__inner">
     <div class="faq__art rv">
       <div class="faq__halo" aria-hidden="true"></div>
-      <img src="assets/garra-perfil.png" alt="Garra de perfil">
+      <img src="assets/garra-frente.png" alt="Garra, la mascota de SECIM">
     </div>
     <div class="faq__body">
       <h2 class="rv">Garra resuelve<br><span class="gold">tus dudas</span></h2>
