@@ -1,4 +1,4 @@
-// Clausura de Posgrados SECIM 2027 — page behaviour
+﻿// Clausura de Posgrados SECIM 2027 — page behaviour
 (function () {
   'use strict';
 
@@ -156,6 +156,49 @@
       list.appendChild(item);
     });
   }
+
+  // ---------- "Cómo llegar": rutas en Google Maps ----------
+  // Lugares turísticos: ruta desde Tuxtla Gutiérrez. Sede: ruta desde la ubicación del visitante.
+  const ORIGEN_TURISMO = 'Tuxtla Gutiérrez, Chiapas';
+  document.querySelectorAll('a[data-destino]').forEach((a) => {
+    const destino = a.dataset.destino.trim();
+    if (!destino || destino.includes('[')) {
+      // Dirección aún no definida: el botón se queda en la sección y no abre Maps.
+      a.removeAttribute('target');
+      return;
+    }
+    const params = new URLSearchParams({ api: '1', destination: destino, travelmode: 'driving' });
+    if (a.closest('.place-detail')) params.set('origin', ORIGEN_TURISMO);
+    a.href = 'https://www.google.com/maps/dir/?' + params.toString();
+    a.setAttribute('aria-label', 'Cómo llegar a ' + destino + ' (abre Google Maps)');
+  });
+
+  // ---------- Quédate un día más: ficha desplegable por lugar ----------
+  const panels = [...document.querySelectorAll('.pnl[data-place]')];
+  const detailOf = (p) => document.getElementById(p.querySelector('.pnl__btn').getAttribute('aria-controls'));
+  // En celular (columna) cada ficha va justo después de su panel; en escritorio va debajo de la fila.
+  panels.forEach((p, i) => {
+    p.style.setProperty('--o', String(i * 2));
+    detailOf(p).style.setProperty('--o', String(i * 2 + 1));
+  });
+  function openPlace(target) {
+    panels.forEach((p) => {
+      const open = p === target;
+      p.classList.toggle('is-open', open);
+      p.querySelector('.pnl__btn').setAttribute('aria-expanded', String(open));
+      detailOf(p).hidden = !open;
+    });
+    if (target) {
+      const det = detailOf(target);
+      const r = det.getBoundingClientRect();
+      if (r.bottom > window.innerHeight || r.top < 0) det.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  }
+  panels.forEach((p) => {
+    const btn = p.querySelector('.pnl__btn');
+    btn.addEventListener('click', () => openPlace(p.classList.contains('is-open') ? null : p));
+    detailOf(p).querySelector('.place-detail__close').addEventListener('click', () => { openPlace(null); btn.focus(); });
+  });
 
   render();
   renderFaq();
