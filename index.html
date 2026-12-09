@@ -1,0 +1,275 @@
+﻿<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clausura de Posgrados SECIM 2027</title>
+<meta name="description" content="Confirma tu asistencia a la Clausura de Posgrados 2027 de la Universidad SECIM. Domingo 16 de mayo de 2027, Tuxtla Gutiérrez, Chiapas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Allura&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<div class="page">
+
+<!-- NAV -->
+<header class="nav">
+  <img class="nav__logo" src="assets/logo-secim.png" alt="Universidad SECIM">
+  <nav class="nav__links" aria-label="Principal">
+    <a href="#evento">El evento</a>
+    <a href="#sede">Sede</a>
+    <a href="#chiapas">Descubre Chiapas</a>
+    <a href="#dudas">Dudas</a>
+    <a href="#confirmar" class="nav__cta">Confirmar asistencia</a>
+  </nav>
+</header>
+
+<main>
+<!-- HERO -->
+<section id="evento" class="hero">
+  <div class="hero__glow" aria-hidden="true"></div>
+  <div class="hero__outline" aria-hidden="true">CLAUSURA 2027</div>
+  <div id="sparks" aria-hidden="true"></div>
+
+  <div class="hero__inner">
+    <div class="hero__copy">
+      <div class="pill">GENERACIÓN DE POSGRADO · TUXTLA GUTIÉRREZ, CHIAPAS</div>
+      <h1>Clausura de<br><span class="gold">Posgrados</span> 2027</h1>
+      <p class="hero__script">Transforma tu futuro y deja huella</p>
+      <p class="lead hero__text">Domingo 16 de mayo de 2027. Confirma tu asistencia, registra a tus acompañantes y recibe tu pase digital para entrar a la ceremonia.</p>
+      <div class="hero__ctas">
+        <a href="#confirmar" class="btn btn--gold btn--lg lift">Confirmar mi asistencia
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a href="#chiapas" class="btn btn--ghost btn--lg lift">Conoce Chiapas</a>
+      </div>
+
+      <div class="countdown" role="timer" aria-label="Cuenta regresiva">
+        <div class="countdown__cell"><div class="countdown__value" data-cd="d">0</div><div class="countdown__label">DÍAS</div></div>
+        <div class="countdown__cell"><div class="countdown__value" data-cd="h">00</div><div class="countdown__label">HORAS</div></div>
+        <div class="countdown__cell"><div class="countdown__value" data-cd="m">00</div><div class="countdown__label">MIN</div></div>
+        <div class="countdown__cell"><div class="countdown__value" data-cd="s">00</div><div class="countdown__label">SEG</div></div>
+      </div>
+    </div>
+
+    <div class="hero__art">
+      <div class="hero__ring" aria-hidden="true"></div>
+      <div class="hero__halo" aria-hidden="true"></div>
+      <img class="hero__snake" src="assets/serpiente.png" alt="" aria-hidden="true">
+      <img class="hero__mascot" src="assets/garra-frente.png" alt="Garra, la mascota de SECIM">
+      <div class="hero__bubble">¡Te espero en la ceremonia!</div>
+    </div>
+  </div>
+
+  <svg class="hero__mountains" aria-hidden="true" viewBox="0 0 1440 260" preserveAspectRatio="none">
+    <path d="M0 260V120l90-30 70 40 110-90 80 60 120-70 90 80 140-60 100 50 130-90 110 70 120-40 100 60 160-50v250z" fill="#0b0b6e"/>
+    <path d="M0 260V170l120-40 90 30 140-70 100 60 150-40 120 50 130-60 110 40 140-30 120 50 100-20 120 30v100z" fill="#07074f"/>
+    <path d="M0 260V215l160-25 140 20 170-35 150 30 180-20 160 25 170-30 160 20 150-10v105z" fill="#00003a"/>
+  </svg>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee" aria-hidden="true">
+  <div class="marquee__track">
+    <span>TRANSFORMA TU FUTURO ✦ DEJA HUELLA ✦ CLAUSURA DE POSGRADOS 2027 ✦ 16 DE MAYO ✦ TUXTLA GUTIÉRREZ ✦ UNIVERSIDAD SECIM ✦ </span>
+    <span>TRANSFORMA TU FUTURO ✦ DEJA HUELLA ✦ CLAUSURA DE POSGRADOS 2027 ✦ 16 DE MAYO ✦ TUXTLA GUTIÉRREZ ✦ UNIVERSIDAD SECIM ✦ </span>
+  </div>
+</div>
+
+<!-- CONFIRMAR -->
+<section id="confirmar" class="rsvp">
+  <div class="wrap">
+    <div class="rsvp__head rv">
+      <div class="eyebrow eyebrow--dark">PASO A PASO · MENOS DE UN MINUTO</div>
+      <h2 class="section-title">Confirma tu asistencia</h2>
+      <p class="lead">Escribe tu matrícula o tu nombre. Tus datos aparecen solos y recibes tu pase con código QR para entrar el día del evento.</p>
+    </div>
+
+    <div class="rsvp__grid">
+      <form class="card rv" id="rsvp-form" novalidate>
+        <label class="field-label" for="busca">Matrícula o nombre completo</label>
+        <div class="search">
+          <input id="busca" type="text" autocomplete="off" placeholder="Ej. SEC-2025-0142 o Ana Gómez" aria-describedby="busca-hint">
+          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5b5b9a" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        </div>
+        <p class="hint" id="busca-hint">Prueba con: SEC-2025-0142, Luis o Karla (datos de ejemplo)</p>
+
+        <div aria-live="polite">
+          <div class="found" id="found" hidden>
+            <div class="found__avatar" id="found-initials"></div>
+            <div style="min-width: 0">
+              <div class="found__name" id="found-name"></div>
+              <div class="found__prog" id="found-prog"></div>
+              <div class="found__mat">MATRÍCULA <span id="found-mat"></span> · DATOS VERIFICADOS</div>
+            </div>
+          </div>
+          <div class="not-found" id="not-found" hidden>No encontramos esa matrícula. Revisa que esté bien escrita o escribe tu nombre completo.</div>
+        </div>
+
+        <div class="row">
+          <div>
+            <div class="row__title">¿Cuántos acompañantes llevas?</div>
+            <div class="row__sub">Hasta 5 por egresado</div>
+          </div>
+          <div class="stepper">
+            <button type="button" class="stepper__less" id="less" aria-label="Quitar acompañante">−</button>
+            <div class="stepper__value" id="companions" aria-live="polite">2</div>
+            <button type="button" class="stepper__more" id="more" aria-label="Agregar acompañante">+</button>
+          </div>
+        </div>
+
+        <div class="seats">
+          <div class="seats__head"><span>Lugares en el recinto</span><span><span id="seats-left">72</span> disponibles</span></div>
+          <div class="seats__bar"><div class="seats__fill" id="seats-fill" style="width: 64%"></div></div>
+          <div class="seats__note">Cupo de ejemplo: 200 lugares</div>
+        </div>
+
+        <button type="submit" class="confirm-btn lift" id="confirm">Busca tu matrícula para continuar</button>
+      </form>
+
+      <div class="pass-col rv">
+        <article class="pass" aria-label="Pase digital">
+          <div class="pass__top">
+            <img src="assets/logo-secim.png" alt="SECIM">
+            <div class="pass__tag">PASE DIGITAL<br>CLAUSURA 2027</div>
+          </div>
+          <div class="pass__body">
+            <div class="pass__label">EGRESADO</div>
+            <div class="pass__name" id="pass-name">Tu nombre aquí</div>
+            <div class="pass__prog" id="pass-prog">Tu programa de posgrado</div>
+            <dl class="pass__meta">
+              <div><dt>FECHA</dt><dd>16 MAY</dd></div>
+              <div><dt>HORA</dt><dd>[HORA]</dd></div>
+              <div><dt>PERSONAS</dt><dd id="pass-people">3</dd></div>
+            </dl>
+          </div>
+          <div class="pass__qr-box">
+            <div class="qr" id="qr" role="img" aria-label="Código QR de acceso"></div>
+            <div class="stamp-wrap" id="stamp" hidden><div class="stamp">CONFIRMADO</div></div>
+          </div>
+          <div class="pass__wallets">
+            <a href="#confirmar" class="wallet--apple">Apple Wallet</a>
+            <a href="#confirmar" class="wallet--google">Google Wallet</a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROGRAMA -->
+<section class="program" aria-labelledby="programa-title">
+  <div class="wrap">
+    <div class="program__head rv">
+      <h2 id="programa-title" class="section-title">Así será<br><span class="gold">tu gran día</span></h2>
+      <p>Una ceremonia que abre con una entrada cultural chiapaneca, pensada para ti y para las familias que vienen de todo el país.</p>
+    </div>
+    <ol class="program__grid">
+      <li class="step rv lift"><div class="step__n">01</div><div class="step__time">[HORA]</div><div class="step__title">Recepción</div><div class="step__text">Escanea tu pase en la entrada y toma tu lugar asignado.</div></li>
+      <li class="step rv lift"><div class="step__n">02</div><div class="step__time">[HORA]</div><div class="step__title">Entrada cultural</div><div class="step__text">Música y danza tradicional chiapaneca para abrir la ceremonia.</div></li>
+      <li class="step rv lift"><div class="step__n">03</div><div class="step__time">[HORA]</div><div class="step__title">Ceremonia protocolaria</div><div class="step__text">Honores, mensaje de las autoridades y palabras de la generación.</div></li>
+      <li class="step rv lift"><div class="step__n">04</div><div class="step__time">[HORA]</div><div class="step__title">Entrega de reconocimientos</div><div class="step__text">Cada egresado pasa al frente para cerrar esta etapa.</div></li>
+      <li class="step rv lift"><div class="step__n">05</div><div class="step__time">[HORA]</div><div class="step__title">Foto oficial</div><div class="step__text">Recuerdos con tu familia y con Garra.</div></li>
+    </ol>
+  </div>
+</section>
+
+<!-- SEDE -->
+<section id="sede" class="venue">
+  <div class="wrap venue__inner">
+    <div class="venue__copy rv">
+      <div class="eyebrow">LA SEDE</div>
+      <h2>[Nombre de la sede]</h2>
+      <p class="lead">[Dirección del recinto], Tuxtla Gutiérrez, Chiapas.<br>Domingo 16 de mayo de 2027 · [Hora de inicio]</p>
+      <div class="venue__ctas">
+        <a href="#sede" class="btn btn--gold btn--md lift">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Cómo llegar</a>
+        <a href="#sede" class="btn btn--ghost btn--md lift">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Agregar al calendario</a>
+      </div>
+      <div class="slot venue__video">Video del recinto</div>
+    </div>
+    <div class="venue__map-col rv">
+      <div class="slot venue__map">Mapa de Google Maps</div>
+      <div class="venue__pin" aria-hidden="true"></div>
+    </div>
+  </div>
+</section>
+
+<!-- CHIAPAS -->
+<section id="chiapas" class="chiapas">
+  <div class="wrap">
+    <div class="chiapas__head rv">
+      <div class="eyebrow eyebrow--dark">YA QUE VIENES A CHIAPAS</div>
+      <h2 class="section-title">Quédate un día más</h2>
+      <p class="lead">Muchos de nuestros egresados vienen de otros estados. Aprovecha el viaje y conoce los lugares que hacen único a Chiapas.</p>
+    </div>
+    <div class="panels rv">
+      <div class="pnl pnl--sumidero" tabindex="0">
+        <div class="pnl__photo">Foto Cañón del Sumidero</div>
+        <div class="pnl__shade"></div>
+        <div class="pnl__text">
+          <div class="pnl__dist">A 30 MIN · APROX.</div>
+          <h3 class="pnl__name">Cañón del Sumidero</h3>
+          <div class="pnl__desc">Paredes de más de mil metros. Recórrelo en lancha desde Chiapa de Corzo o visita sus miradores.</div>
+        </div>
+      </div>
+      <div class="pnl pnl--corzo" tabindex="0">
+        <div class="pnl__photo">Foto Chiapa de Corzo</div>
+        <div class="pnl__shade"></div>
+        <div class="pnl__text">
+          <div class="pnl__dist">A 20 MIN · APROX.</div>
+          <h3 class="pnl__name">Chiapa de Corzo</h3>
+          <div class="pnl__desc">Pueblo Mágico con su fuente colonial, la tradición de los Parachicos y comida típica junto al río.</div>
+        </div>
+      </div>
+      <div class="pnl pnl--sancris" tabindex="0">
+        <div class="pnl__photo">Foto San Cristóbal</div>
+        <div class="pnl__shade"></div>
+        <div class="pnl__text">
+          <div class="pnl__dist">A 1 HORA · APROX.</div>
+          <h3 class="pnl__name">San Cristóbal de las Casas</h3>
+          <div class="pnl__desc">Calles empedradas, artesanías, cafés y el clima de los Altos de Chiapas.</div>
+        </div>
+      </div>
+      <div class="pnl pnl--palenque" tabindex="0">
+        <div class="pnl__photo">Foto Palenque</div>
+        <div class="pnl__shade"></div>
+        <div class="pnl__text">
+          <div class="pnl__dist">ESCAPADA DE FIN DE SEMANA</div>
+          <h3 class="pnl__name">Palenque</h3>
+          <div class="pnl__desc">Zona arqueológica maya en plena selva, cerca de las cascadas de Agua Azul y Misol-Ha.</div>
+        </div>
+      </div>
+    </div>
+    <p class="chiapas__note">Pasa el cursor sobre cada lugar para ver más. Tiempos aproximados desde Tuxtla Gutiérrez.</p>
+  </div>
+</section>
+
+<!-- DUDAS -->
+<section id="dudas" class="faq">
+  <div class="wrap faq__inner">
+    <div class="faq__art rv">
+      <div class="faq__halo" aria-hidden="true"></div>
+      <img src="assets/garra-perfil.png" alt="Garra de perfil">
+    </div>
+    <div class="faq__body">
+      <h2 class="rv">Garra resuelve<br><span class="gold">tus dudas</span></h2>
+      <div class="faq__list" id="faq-list"></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="wrap footer__inner">
+    <img class="footer__lema" src="assets/lema.png" alt="Transforma tu futuro y deja huella">
+    <div class="footer__info">Universidad SECIM · Sistema Educativo de Ciencias Médicas A.C.<br>Tuxtla Gutiérrez, Chiapas · Tel. 961 272 5497</div>
+    <div class="footer__credit">Plataforma desarrollada por <a href="https://lealit.com">Lealit</a></div>
+  </div>
+</footer>
+</div>
+</body>
+</html>
