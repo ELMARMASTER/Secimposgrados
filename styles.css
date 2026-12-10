@@ -123,6 +123,11 @@ input:focus, button:focus-visible, a:focus-visible { outline: 3px solid var(--go
 .search input { width: 100%; height: 60px; padding: 0 20px 0 54px; border-radius: 18px; border: 2px solid #e3e1f2; background: #fbfaff; font-size: 17px; font-family: inherit; color: var(--navy-800); }
 .search svg { position: absolute; left: 18px; top: 19px; }
 .hint { margin: 8px 0 0; font-size: 13px; color: var(--ink-mute); }
+.check { display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; border-radius: 14px; background: #fbfaff; border: 2px solid #e3e1f2; font-size: 14px; line-height: 1.45; color: var(--navy-800); cursor: pointer; }
+.check input { flex: none; width: 20px; height: 20px; margin: 1px 0 0; accent-color: var(--navy-800); }
+.check:has(input:checked) { border-color: var(--navy-800); }
+.rsvp__privacy { margin: 12px 0 0; font-size: 13px; text-align: center; color: var(--ink-mute); }
+.rsvp__privacy a, .cam-card__note a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .found { margin-top: 22px; padding: 20px; border-radius: 20px; background: var(--navy-800); color: #fff; display: flex; gap: 16px; align-items: center; animation: up .5s both; }
 .found__avatar { flex: 0 0 52px; height: 52px; border-radius: 16px; background: var(--gold); color: var(--navy-800); display: flex; align-items: center; justify-content: center; font-family: var(--display); font-size: 22px; }
 .found__name { font-weight: 800; font-size: 18px; }

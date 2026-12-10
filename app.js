@@ -97,25 +97,22 @@
   // Busca al egresado en la base de datos (o en los datos de ejemplo)
   let searchSeq = 0;
   let searchTimer = 0;
-  async function buscar(texto) {
+  async function buscar(q) {
     const seq = ++searchSeq;
-    const q = texto.trim();
     let person = null;
     let fallo = false;
-    if (q.length >= 3) {
-      if (sb) {
-        try {
-          const r = (await rpc('buscar_egresado', { q }))[0];
-          person = r ? { mat: r.matricula, name: r.nombre, prog: r.programa } : null;
-        } catch (e) { fallo = true; }
-      } else {
-        const t = q.toLowerCase();
-        person = PEOPLE.find((p) => p.mat.toLowerCase().includes(t) || p.name.toLowerCase().includes(t)) || null;
-      }
+    if (sb) {
+      try {
+        const r = (await rpc('buscar_egresado', { q }))[0];
+        person = r ? { mat: r.matricula, name: r.nombre, prog: r.programa } : null;
+      } catch (e) { fallo = true; }
+    } else {
+      const t = q.toLowerCase();
+      person = PEOPLE.find((p) => p.mat.toLowerCase().includes(t) || p.name.toLowerCase().includes(t)) || null;
     }
     if (seq !== searchSeq) return; // llegó una búsqueda más reciente
     state.person = person;
-    state.searched = q.length >= 3;
+    state.searched = true;
     $('not-found').textContent = fallo
       ? 'No pudimos conectar para buscar tu matrícula. Revisa tu conexión e inténtalo de nuevo.'
       : 'No encontramos esa matrícula. Revisa que esté bien escrita o escribe tu nombre completo.';
@@ -143,8 +140,16 @@
     guests.push({ box, name, access });
   }
   $('me-access').addEventListener('change', () => { state.confirmed = false; render(); });
+  ['consent-access', 'consent-guests'].forEach((id) => $(id).addEventListener('change', () => { state.confirmed = false; render(); }));
 
   const activeGuests = () => guests.slice(0, state.companions);
+  const anyAccess = () => $('me-access').checked || activeGuests().some((g) => g.access.checked);
+  // Casillas de consentimiento que aplican y si están marcadas
+  const consentimientos = () => [
+    anyAccess() && $('consent-access'),
+    state.companions > 0 && $('consent-guests')
+  ].filter(Boolean);
+  const consentOk = () => consentimientos().every((c) => c.checked);
 
   // Guarda la confirmación en la base de datos (tabla confirmaciones); la lista de acceso
   // para Lealit se exporta desde la vista lista_de_acceso en Supabase.
@@ -161,7 +166,8 @@
       const res = await rpc('confirmar_asistencia', {
         p_matricula: registro.matricula,
         p_lugar_accesible: registro.lugarAccesible,
-        p_acompanantes: registro.acompanantes.map((a) => ({ nombre: a.nombre, lugar_accesible: a.lugarAccesible }))
+        p_acompanantes: registro.acompanantes.map((a) => ({ nombre: a.nombre, lugar_accesible: a.lugarAccesible })),
+        p_consentimiento: consentOk()
       });
       state.cupo = res.cupo;
       state.ocupados = res.ocupados - res.personas;
@@ -207,23 +213,24 @@
     const names = activeGuests().map((g) => g.name.value.trim()).filter(Boolean);
     $('pass-guests').hidden = names.length === 0;
     $('pass-guests').textContent = 'Con: ' + names.join(', ');
-    const anyAccess = $('me-access').checked || activeGuests().some((g) => g.access.checked);
-    $('pass-access').hidden = !anyAccess;
+    $('pass-access').hidden = !anyAccess();
     if (!activeGuests().some((g) => !g.name.value.trim())) $('guests-error').hidden = true;
+    $('consent-access-wrap').hidden = !anyAccess();
+    $('consent-guests-wrap').hidden = state.companions === 0;
+    if (consentOk()) $('consent-error').hidden = true;
 
     const key = person ? person.mat : 'SECIM2027';
     if (key !== lastQrKey) { drawQr(key); lastQrKey = key; }
   }
 
   $('busca').addEventListener('input', (e) => {
-    state.query = e.target.value;
+    const q = e.target.value.trim();
     state.confirmed = false;
     $('rsvp-error').hidden = true;
     clearTimeout(searchTimer);
-    if (state.query.trim().length < 3) { searchSeq++; state.person = null; state.searched = false; render(); return; }
-    searchTimer = setTimeout(() => buscar(state.query), sb ? 300 : 0);
-  });
-  $('less').addEventListener('click', () => { state.companions = Math.max(0, state.companions - 1); state.confirmed = false; render(); });
+    if (q.length < 3) { searchSeq++; state.person = null; state.searched = false; render(); return; }
+    searchTimer = setTimeout(() => buscar(q), sb ? 300 : 0);
+  });  $('less').addEventListener('click', () => { state.companions = Math.max(0, state.companions - 1); state.confirmed = false; render(); });
   $('more').addEventListener('click', () => {
     state.companions = Math.min(MAX_COMPANIONS, state.companions + 1);
     state.confirmed = false;
@@ -245,6 +252,14 @@
       missing[0].name.focus();
       return;
     }
+    const sinMarcar = consentimientos().filter((c) => !c.checked);
+    if (sinMarcar.length) {
+      state.confirmed = false;
+      render();
+      $('consent-error').hidden = false;
+      sinMarcar[0].focus();
+      return;
+    }
     state.saving = true;
     render();
     try {
@@ -254,7 +269,9 @@
       const msg = String((err && err.message) || '');
       $('rsvp-error').textContent = msg.includes('sin_cupo')
         ? 'Ya no quedan lugares suficientes para ese número de personas. Prueba con menos acompañantes.'
-        : 'No pudimos guardar tu confirmación. Revisa tu conexión e inténtalo de nuevo.';
+        : msg.includes('falta_consentimiento')
+          ? 'Marca las casillas de consentimiento para continuar.'
+          : 'No pudimos guardar tu confirmación. Revisa tu conexión e inténtalo de nuevo.';
       $('rsvp-error').hidden = false;
     }
     state.saving = false;
@@ -509,15 +526,31 @@
   camName.addEventListener('input', () => store.set('secim-fotos-nombre', camName.value.trim()));
   const autor = () => camName.value.trim() || 'Invitado';
 
+  // Horario de la cámara. Con base de datos lo manda estado_evento y es el servidor quien lo hace cumplir;
+  // aquí solo se avisa. En modo de prueba (sin base de datos) la cámara siempre está abierta.
+  let CAM_DESDE = Date.parse('2027-05-16T08:00:00-06:00');
+  let CAM_HASTA = Date.parse('2027-05-16T14:00:00-06:00');
+  let camLlena = false;
+  function camaraCerrada() {
+    if (!sb) return '';
+    const t = Date.now();
+    if (t < CAM_DESDE) return 'antes';
+    if (t > CAM_HASTA) return 'despues';
+    return camLlena ? 'lleno' : '';
+  }
+  const CERRADA = { antes: 'Se abre el día del evento', despues: 'La cámara ya cerró', lleno: 'El álbum ya está lleno' };
+
   function renderRollo() {
     const r = restantes();
+    const cerrada = camaraCerrada();
     $('roll-left').textContent = r;
     $('roll-left-art').textContent = r;
     $('cam-left').textContent = r;
     $('cam-taken').textContent = usadas;
-    $('cam-shutter').disabled = r === 0;
-    $('cam-open').disabled = r === 0;
-    $('cam-open-text').textContent = r === 0 ? 'Rollo terminado' : (usadas ? 'Seguir tomando fotos' : 'Abrir cámara');
+    $('cam-shutter').disabled = r === 0 || !!cerrada;
+    $('cam-open').disabled = r === 0 || !!cerrada;
+    $('cam-open-text').textContent = cerrada ? CERRADA[cerrada]
+      : r === 0 ? 'Rollo terminado' : (usadas ? 'Seguir tomando fotos' : 'Abrir cámara');
   }
 
   // Copia el cuadro a un canvas de máximo 1600 px (al instante) y luego lo convierte a JPEG
@@ -599,7 +632,7 @@
   $('cam-fallback').addEventListener('change', async (e) => {
     const file = e.target.files[0];
     e.target.value = '';
-    if (!file || restantes() === 0) return;
+    if (!file || restantes() === 0 || camaraCerrada()) return;
     try {
       const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
       await guardar(capturar(bmp, bmp.width, bmp.height, false));
@@ -708,7 +741,7 @@
 
   renderRollo();
   renderAlbum();
-  setInterval(tickReveal, 30000);
+  setInterval(() => { tickReveal(); renderRollo(); }, 30000);
 
   render();
   renderFaq();
@@ -719,6 +752,11 @@
       state.cupo = e.cupo;
       state.ocupados = e.ocupados;
       if (e.revelar_en) REVEAL_AT = Date.parse(e.revelar_en);
+      if (e.fotos_desde) CAM_DESDE = Date.parse(e.fotos_desde);
+      if (e.fotos_hasta) CAM_HASTA = Date.parse(e.fotos_hasta);
+      const t = Date.now();
+      camLlena = e.camara_abierta === false && t >= CAM_DESDE && t <= CAM_HASTA;
+      renderRollo();
       render();
       renderAlbum();
     }).catch(() => { /* sin conexión: se queda con los valores de ejemplo */ });
