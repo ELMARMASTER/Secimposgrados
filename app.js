@@ -409,9 +409,44 @@
     };
   })();
 
+  // Filtro de contenido: revisa cada foto en el celular antes de subirla y bloquea desnudos.
+  // Usa NSFWJS (modelo MobileNetV2, ~5 MB la primera vez; luego queda en caché).
+  const BLOQUEADA = new Error('foto bloqueada por el filtro');
+  const Filtro = (() => {
+    const LIB = 'https://cdn.jsdelivr.net/npm/nsfwjs@4.4.0/dist/browser/nsfwjs.min.js';
+    const MODELO = 'https://cdn.jsdelivr.net/gh/infinitered/nsfwjs@v4.4.0/models/mobilenet_v2/';
+    let cargando = null;
+    const script = (src) => new Promise((ok, fail) => {
+      const s = document.createElement('script');
+      s.src = src; s.async = true; s.crossOrigin = 'anonymous';
+      s.onload = ok; s.onerror = () => { s.remove(); fail(new Error('No se pudo cargar el filtro')); };
+      document.head.appendChild(s);
+    });
+    function cargar() {
+      if (!cargando) {
+        cargando = (window.nsfwjs ? Promise.resolve() : script(LIB))
+          .then(() => window.nsfwjs.load(MODELO, { size: 224 }))
+          .catch((e) => { cargando = null; throw e; }); // si falla, se reintenta la próxima vez
+      }
+      return cargando;
+    }
+    return {
+      cargar,
+      // true si la foto parece contenido sexual explícito. fuente: canvas o Blob
+      async inapropiada(fuente) {
+        const modelo = await cargar();
+        const img = fuente instanceof Blob ? await createImageBitmap(fuente) : fuente;
+        const p = Object.fromEntries((await modelo.classify(img)).map((x) => [x.className, x.probability]));
+        return p.Porn >= 0.5 || p.Hentai >= 0.5 || p.Porn + p.Hentai >= 0.6;
+      }
+    };
+  })();
+
   // Fotos en Supabase: archivo grande + miniatura en el almacenamiento «fotos» y una fila en la tabla fotos
   const publica = (p) => sb.storage.from('fotos').getPublicUrl(p).data.publicUrl;
   async function subirRemota(foto) {
+    // Si no se pudo revisar al tomarla (sin señal para cargar el filtro), se revisa aquí; si falla, se queda en la cola
+    if (!foto.revisada && await Filtro.inapropiada(foto.thumb || foto.blob)) throw BLOQUEADA;
     const id = crypto.randomUUID();
     const archivo = id + '.jpg', miniatura = id + '_m.jpg';
     const bucket = sb.storage.from('fotos');
@@ -432,7 +467,8 @@
     vaciando = true;
     try {
       for (const rec of await Local.todos()) {
-        try { await subirRemota(rec); await Local.borrar(rec.id); } catch (e) { break; }
+        try { await subirRemota(rec); await Local.borrar(rec.id); }
+        catch (e) { if (e === BLOQUEADA) await Local.borrar(rec.id); else break; }
       }
     } catch (e) { /* sin almacenamiento */ }
     vaciando = false;
@@ -452,7 +488,7 @@
     },
     async subir(foto) {
       foto = { fecha: Date.now(), ...foto };
-      try { await subirRemota(foto); } catch (e) { await Local.subir(foto); }
+      try { await subirRemota(foto); } catch (e) { if (e === BLOQUEADA) throw e; await Local.subir(foto); }
     }
   } : Local;
 
@@ -505,7 +541,17 @@
     store.set('secim-rollo-usadas', String(usadas));
     renderRollo();
     try {
-      await FotosAPI.subir({ blob: await aJpeg(canvas), thumb: await aJpeg(miniatura(canvas), 0.8), nombre: autor() });
+      const mini = miniatura(canvas);
+      // Revisión inmediata; si el filtro no carga (sin señal), la foto se revisa antes de salir de la cola
+      let revisada = false;
+      try {
+        if (await Filtro.inapropiada(mini)) throw BLOQUEADA;
+        revisada = true;
+      } catch (e) {
+        if (e === BLOQUEADA) throw e;
+        if (!sb) throw e; // modo de prueba sin cola: no se guarda sin revisar
+      }
+      await FotosAPI.subir({ blob: await aJpeg(canvas), thumb: await aJpeg(mini, 0.8), nombre: autor(), revisada });
       renderAlbum();
     } catch (err) {
       usadas--;
@@ -532,8 +578,12 @@
     await video.play().catch(() => {});
   }
 
+  // Carga el filtro con anticipación, mientras la persona escribe su nombre o abre la cámara
+  camName.addEventListener('focus', () => Filtro.cargar().catch(() => {}), { once: true });
+
   $('cam-open').addEventListener('click', async () => {
     $('cam-status').textContent = '';
+    Filtro.cargar().catch(() => {});
     if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) { $('cam-fallback').click(); return; }
     camMsg.textContent = '';
     camera.showModal();
@@ -555,7 +605,9 @@
       await guardar(capturar(bmp, bmp.width, bmp.height, false));
       $('cam-status').textContent = '¡Foto guardada! Se verá cuando se revele el álbum.';
     } catch (err) {
-      $('cam-status').textContent = 'No pudimos guardar esa foto. Intenta de nuevo.';
+      $('cam-status').textContent = err === BLOQUEADA
+        ? 'Esa foto no se puede subir al álbum.'
+        : 'No pudimos guardar esa foto. Intenta de nuevo.';
     }
   });
 
@@ -569,7 +621,11 @@
     last.classList.remove('is-new'); void last.offsetWidth; last.classList.add('is-new');
     const pending = guardar(shot);
     camMsg.textContent = restantes() === 0 ? '¡Rollo terminado! Gracias por tus fotos.' : '';
-    try { await pending; } catch (err) { camMsg.textContent = 'No se pudo guardar una foto. Intenta otra vez.'; }
+    try { await pending; } catch (err) {
+      camMsg.textContent = err === BLOQUEADA
+        ? 'Esa foto no se puede subir al álbum. No se descontó de tu rollo.'
+        : 'No se pudo guardar una foto. Intenta otra vez.';
+    }
   });
 
   $('cam-flip').addEventListener('click', async () => {
