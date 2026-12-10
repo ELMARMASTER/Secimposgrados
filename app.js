@@ -6,7 +6,7 @@
   const EVENT_DATE = new Date('2027-05-16T10:00:00-06:00').getTime();
   const CAPACITY = 200;
   const ALREADY_TAKEN = 128; // example data
-  const MAX_COMPANIONS = 5;
+  const MAX_COMPANIONS = 3; // 3 acompañantes + el egresado
 
   // Example graduates (replace with a real lookup)
   const PEOPLE = [
@@ -16,7 +16,8 @@
   ];
 
   const FAQS = [
-    ['¿Cuántas personas pueden acompañarme?', 'Puedes registrar de 3 a 5 acompañantes según el cupo disponible. Si vas solo o con menos personas, esos lugares quedan libres para otros egresados.'],
+    ['¿Cuántas personas pueden acompañarme?', 'Puedes registrar hasta 3 acompañantes, así que serán 4 personas contigo. Escribe el nombre de cada uno para que aparezcan en la lista de acceso. Si vas solo o con menos personas, esos lugares quedan libres para otros egresados.'],
+    ['¿Hay lugares accesibles?', 'Sí. Al confirmar puedes indicar si tú o alguno de tus acompañantes prefiere un lugar accesible: sin escalones, cerca de la entrada o con espacio para silla de ruedas. Nuestro equipo lo tendrá listo y les ayudará a llegar a su lugar.'],
     ['¿Qué necesito para entrar?', 'Solo tu pase digital con código QR. Guárdalo en tu celular o en tu Wallet y muéstralo en la entrada.'],
     ['¿Hasta cuándo puedo confirmar?', 'La confirmación cierra el [FECHA LÍMITE]. Te enviaremos recordatorios antes de esa fecha.'],
     ['¿Me equivoqué en mis datos, qué hago?', 'Antes de confirmar puedes corregirlos. Tu nombre aparecerá tal como lo registres en tu pase.']
@@ -80,6 +81,45 @@
     ? PEOPLE.find((p) => p.mat.toLowerCase().includes(q) || p.name.toLowerCase().includes(q))
     : null;
 
+  // Un bloque por acompañante: nombre y si prefiere un lugar accesible.
+  const guestList = $('guest-list');
+  const guests = [];
+  for (let n = 1; n <= MAX_COMPANIONS; n++) {
+    const box = document.createElement('fieldset');
+    box.className = 'guest';
+    box.innerHTML =
+      '<legend class="guest__head">Acompañante ' + n + '</legend>' +
+      '<label class="sr" for="guest-name-' + n + '">Nombre completo del acompañante ' + n + '</label>' +
+      '<input class="guest__name" id="guest-name-' + n + '" type="text" autocomplete="off" placeholder="Nombre completo">' +
+      '<label class="switch"><input type="checkbox" class="guest__access">' +
+      '<span class="switch__ui" aria-hidden="true"></span>' +
+      '<span class="switch__text">Le gustaría un lugar accesible</span></label>';
+    guestList.appendChild(box);
+    const name = box.querySelector('.guest__name');
+    const access = box.querySelector('.guest__access');
+    name.addEventListener('input', () => { name.removeAttribute('aria-invalid'); state.confirmed = false; render(); });
+    access.addEventListener('change', () => { state.confirmed = false; render(); });
+    guests.push({ box, name, access });
+  }
+  $('me-access').addEventListener('change', () => { state.confirmed = false; render(); });
+
+  const activeGuests = () => guests.slice(0, state.companions);
+
+  // Registro listo para la lista de acceso (Lealit). Conecta aquí el envío a su API.
+  function guardarRegistro(person) {
+    const registro = {
+      matricula: person.mat,
+      egresado: person.name,
+      programa: person.prog,
+      lugarAccesible: $('me-access').checked,
+      acompanantes: activeGuests().map((g) => ({ nombre: g.name.value.trim(), lugarAccesible: g.access.checked })),
+      confirmadoEn: new Date().toISOString()
+    };
+    try { localStorage.setItem('secim-rsvp-' + person.mat, JSON.stringify(registro)); } catch (e) { /* sin almacenamiento */ }
+    document.dispatchEvent(new CustomEvent('rsvp:confirmado', { detail: registro }));
+    return registro;
+  }
+
   let lastQrKey = '';
   function render() {
     const q = state.query.trim().toLowerCase();
@@ -111,16 +151,41 @@
     $('pass-people').textContent = String(1 + state.companions);
     $('stamp').hidden = !state.confirmed;
 
+    guests.forEach((g, i) => { g.box.hidden = i >= state.companions; });
+    const names = activeGuests().map((g) => g.name.value.trim()).filter(Boolean);
+    $('pass-guests').hidden = names.length === 0;
+    $('pass-guests').textContent = 'Con: ' + names.join(', ');
+    const anyAccess = $('me-access').checked || activeGuests().some((g) => g.access.checked);
+    $('pass-access').hidden = !anyAccess;
+    if (!activeGuests().some((g) => !g.name.value.trim())) $('guests-error').hidden = true;
+
     const key = person ? person.mat : 'SECIM2027';
     if (key !== lastQrKey) { drawQr(key); lastQrKey = key; }
   }
 
   $('busca').addEventListener('input', (e) => { state.query = e.target.value; state.confirmed = false; render(); });
-  $('less').addEventListener('click', () => { state.companions = Math.max(0, state.companions - 1); render(); });
-  $('more').addEventListener('click', () => { state.companions = Math.min(MAX_COMPANIONS, state.companions + 1); render(); });
+  $('less').addEventListener('click', () => { state.companions = Math.max(0, state.companions - 1); state.confirmed = false; render(); });
+  $('more').addEventListener('click', () => {
+    state.companions = Math.min(MAX_COMPANIONS, state.companions + 1);
+    state.confirmed = false;
+    render();
+    guests[state.companions - 1].name.focus();
+  });
   $('rsvp-form').addEventListener('submit', (e) => {
     e.preventDefault();
-    state.confirmed = !!findPerson(state.query.trim().toLowerCase());
+    const person = findPerson(state.query.trim().toLowerCase());
+    if (!person) { state.confirmed = false; render(); $('busca').focus(); return; }
+    const missing = activeGuests().filter((g) => !g.name.value.trim());
+    missing.forEach((g) => g.name.setAttribute('aria-invalid', 'true'));
+    if (missing.length) {
+      state.confirmed = false;
+      render();
+      $('guests-error').hidden = false;
+      missing[0].name.focus();
+      return;
+    }
+    guardarRegistro(person);
+    state.confirmed = true;
     render();
   });
 
@@ -172,6 +237,39 @@
     a.href = 'https://www.google.com/maps/dir/?' + params.toString();
     a.setAttribute('aria-label', 'Cómo llegar a ' + destino + ' (abre Google Maps)');
   });
+
+  // ---------- Agregar al calendario ----------
+  // Usa la misma hora que la cuenta regresiva (EVENT_DATE). Cambia EVENT_HOURS si la ceremonia dura más.
+  const EVENT_HOURS = 3;
+  const EVENTO = {
+    titulo: 'Clausura de Posgrados SECIM 2027',
+    lugar: 'Salón Yaxchilán, Centro de Convenciones Polyforum Chiapas, Tuxtla Gutiérrez, Chiapas',
+    detalle: 'Ceremonia de clausura de posgrados de la Universidad SECIM. Lleva tu pase digital con código QR.'
+  };
+  const utc = (t) => new Date(t).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+  const inicio = utc(EVENT_DATE);
+  const fin = utc(EVENT_DATE + EVENT_HOURS * 3600 * 1000);
+  $('cal-google').href = 'https://calendar.google.com/calendar/render?' + new URLSearchParams({
+    action: 'TEMPLATE', text: EVENTO.titulo, dates: inicio + '/' + fin, details: EVENTO.detalle, location: EVENTO.lugar
+  }).toString();
+  const icsEsc = (s) => s.replace(/[\\;,]/g, (c) => '\\' + c);
+  const ics = [
+    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Universidad SECIM//Clausura 2027//ES', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
+    'BEGIN:VEVENT', 'UID:clausura-posgrados-2027@secim', 'DTSTAMP:' + utc(Date.now()),
+    'DTSTART:' + inicio, 'DTEND:' + fin,
+    'SUMMARY:' + icsEsc(EVENTO.titulo), 'LOCATION:' + icsEsc(EVENTO.lugar), 'DESCRIPTION:' + icsEsc(EVENTO.detalle),
+    'BEGIN:VALARM', 'TRIGGER:-P1D', 'ACTION:DISPLAY', 'DESCRIPTION:' + icsEsc(EVENTO.titulo), 'END:VALARM',
+    'END:VEVENT', 'END:VCALENDAR'
+  ].join('\r\n');
+  $('cal-ics').href = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(ics);
+
+  const calToggle = $('cal-toggle');
+  const calMenu = $('cal-menu');
+  const setCal = (open) => { calMenu.hidden = !open; calToggle.setAttribute('aria-expanded', String(open)); };
+  calToggle.addEventListener('click', () => setCal(calMenu.hidden));
+  calMenu.addEventListener('click', (e) => { if (e.target.closest('a')) setCal(false); });
+  document.addEventListener('click', (e) => { if (!e.target.closest('.cal')) setCal(false); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !calMenu.hidden) { setCal(false); calToggle.focus(); } });
 
   // ---------- Quédate un día más: ficha desplegable por lugar ----------
   const panels = [...document.querySelectorAll('.pnl[data-place]')];
