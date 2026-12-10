@@ -140,6 +140,17 @@
           </div>
           <div id="guest-list"></div>
           <p class="guests__error" id="guests-error" role="alert" hidden>Escribe el nombre de cada acompañante para generar tu pase.</p>
+
+          <!-- Consentimiento: solo aparece cuando aplica -->
+          <label class="check" id="consent-access-wrap" hidden>
+            <input type="checkbox" id="consent-access">
+            <span>Acepto que SECIM y Lealit usen el dato de lugar accesible solo para preparar y asignar ese lugar.</span>
+          </label>
+          <label class="check" id="consent-guests-wrap" hidden>
+            <input type="checkbox" id="consent-guests">
+            <span>Mis acompañantes saben que compartimos su nombre con SECIM y Lealit para el control de acceso.</span>
+          </label>
+          <p class="guests__error" id="consent-error" role="alert" hidden>Marca las casillas de consentimiento para continuar.</p>
         </div>
 
         <div class="seats">
@@ -150,6 +161,7 @@
 
         <button type="submit" class="confirm-btn lift" id="confirm">Busca tu matrícula para continuar</button>
         <p class="guests__error rsvp__error" id="rsvp-error" role="alert" hidden></p>
+        <p class="rsvp__privacy">Al confirmar aceptas el <a href="aviso-de-privacidad.html" target="_blank" rel="noopener">aviso de privacidad</a>.</p>
       </form>
 
       <div class="pass-col rv">
@@ -228,7 +240,7 @@
           <span id="cam-open-text">Abrir cámara</span></button>
         <input id="cam-fallback" class="sr" type="file" accept="image/*" capture="environment" tabindex="-1" aria-hidden="true">
         <p class="cam-card__status" id="cam-status" role="status"></p>
-        <p class="cam-card__note">Tus fotos se guardan al instante. El equipo de SECIM revisa el álbum antes de publicarlo.</p>
+        <p class="cam-card__note">Tus fotos se comparten con los asistentes en el álbum de la clausura. El equipo de SECIM lo revisa y retira lo que no corresponda. <a href="aviso-de-privacidad.html#fotos" target="_blank" rel="noopener">Aviso de privacidad</a>.</p>
       </div>
 
       <div class="album rv">
