@@ -460,7 +460,7 @@
   // Para ver cómo se verá antes, abre la página con ?revelar (con base de datos solo muestra fotos ya reveladas).
   let REVEAL_AT = EVENT_DATE + EVENT_HOURS * 3600 * 1000;
   const revelado = () => Date.now() >= REVEAL_AT || new URLSearchParams(location.search).has('revelar');
-  const ROLLO = 24; // fotos por invitado, como un rollo de cámara desechable
+  const ROLLO = 10; // fotos por invitado, como un rollo de cámara desechable
   const store = {
     get: (k, d) => { try { return localStorage.getItem(k) ?? d; } catch (e) { return d; } },
     set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* sin almacenamiento */ } }
