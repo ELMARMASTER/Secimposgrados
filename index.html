@@ -10,6 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Allura&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js" defer></script>
 <script src="app.js" defer></script>
 </head>
 <body>
@@ -20,6 +21,7 @@
   <img class="nav__logo" src="assets/logo-secim.png" alt="Universidad SECIM">
   <nav class="nav__links" aria-label="Principal">
     <a href="#evento">El evento</a>
+    <a href="#fotos">Fotos</a>
     <a href="#sede">Sede</a>
     <a href="#chiapas">Descubre Chiapas</a>
     <a href="#cultura">Cultura</a>
@@ -95,6 +97,7 @@
           <input id="busca" type="text" autocomplete="off" placeholder="Ej. SEC-2025-0142 o Ana Gómez" aria-describedby="busca-hint">
           <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5b5b9a" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
         </div>
+        <!-- Quita esta pista cuando cargues la lista real de egresados -->
         <p class="hint" id="busca-hint">Prueba con: SEC-2025-0142, Luis o Karla (datos de ejemplo)</p>
 
         <div aria-live="polite">
@@ -142,10 +145,11 @@
         <div class="seats">
           <div class="seats__head"><span>Lugares en el recinto</span><span><span id="seats-left">72</span> disponibles</span></div>
           <div class="seats__bar"><div class="seats__fill" id="seats-fill" style="width: 64%"></div></div>
-          <div class="seats__note">Cupo de ejemplo: 200 lugares</div>
+          <div class="seats__note" id="seats-note">Cupo de ejemplo: 200 lugares</div>
         </div>
 
         <button type="submit" class="confirm-btn lift" id="confirm">Busca tu matrícula para continuar</button>
+        <p class="guests__error rsvp__error" id="rsvp-error" role="alert" hidden></p>
       </form>
 
       <div class="pass-col rv">
@@ -195,6 +199,89 @@
       <li class="step rv lift"><div class="step__n">05</div><div class="step__time">[HORA]</div><div class="step__title">Foto oficial</div><div class="step__text">Recuerdos con tu familia y con Garra.</div></li>
     </ol>
   </div>
+</section>
+
+<!-- FOTOS: cámara desechable de la clausura -->
+<section id="fotos" class="moments" aria-labelledby="fotos-title">
+  <div class="wrap">
+    <div class="moments__head rv">
+      <div class="eyebrow eyebrow--dark">CÁMARA DE LA CLAUSURA</div>
+      <h2 id="fotos-title" class="section-title">Tu clausura,<br><span class="gold">desde tu lente</span></h2>
+      <p class="lead">Durante la ceremonia, toma fotos desde aquí con tu celular. Como en una cámara desechable, nadie las ve en el momento: al terminar el evento se revela el álbum con las fotos de todos.</p>
+    </div>
+
+    <div class="moments__grid">
+      <div class="cam-card rv">
+        <div class="cam-art" aria-hidden="true">
+          <div class="cam-art__flash"></div>
+          <div class="cam-art__finder"></div>
+          <div class="cam-art__lens"><div class="cam-art__glass"></div></div>
+          <div class="cam-art__label"><span>SECIM</span><span>CLAUSURA 2027</span></div>
+          <div class="cam-art__exp"><span id="roll-left-art">24</span> EXP</div>
+        </div>
+
+        <div class="cam-card__roll"><strong id="roll-left">24</strong> fotos en tu rollo</div>
+        <label class="field-label" for="cam-name">Tu nombre</label>
+        <input class="cam-card__field" id="cam-name" type="text" autocomplete="name" maxlength="40" placeholder="Así firmarás tus fotos">
+        <button type="button" class="cam-card__open lift" id="cam-open">
+          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+          <span id="cam-open-text">Abrir cámara</span></button>
+        <input id="cam-fallback" class="sr" type="file" accept="image/*" capture="environment" tabindex="-1" aria-hidden="true">
+        <p class="cam-card__status" id="cam-status" role="status"></p>
+        <p class="cam-card__note">Tus fotos se guardan al instante. El equipo de SECIM revisa el álbum antes de publicarlo.</p>
+      </div>
+
+      <div class="album rv">
+        <div class="album__locked" id="album-locked">
+          <div class="album__stack" aria-hidden="true"><span></span><span></span><span></span></div>
+          <h3 class="album__title">El álbum se revela al terminar la ceremonia</h3>
+          <div class="album__timer" id="album-timer" aria-live="off">
+            <div><strong data-rv="d">0</strong><span>DÍAS</span></div>
+            <div><strong data-rv="h">00</strong><span>HORAS</span></div>
+            <div><strong data-rv="m">00</strong><span>MIN</span></div>
+          </div>
+          <p class="album__count"><strong id="album-count">0</strong> fotos esperando revelarse</p>
+        </div>
+
+        <div class="album__open" id="album-open" hidden>
+          <div class="album__bar">
+            <h3 class="album__title">Álbum de la clausura</h3>
+            <span><strong id="album-total">0</strong> fotos de los invitados</span>
+          </div>
+          <ul class="album__grid" id="album-grid" aria-label="Fotos de los invitados"></ul>
+          <p class="album__empty" id="album-empty" hidden>Nadie tomó fotos con la cámara esta vez.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <dialog class="camera" id="camera" aria-label="Cámara de la clausura">
+    <video class="camera__video" id="cam-video" playsinline muted autoplay></video>
+    <div class="camera__frame" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+    <div class="camera__flash" id="cam-flash" aria-hidden="true"></div>
+    <div class="camera__top">
+      <button type="button" class="camera__icon" id="cam-close" aria-label="Cerrar cámara">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <div class="camera__count"><span id="cam-left">24</span> restantes</div>
+    </div>
+    <p class="camera__msg" id="cam-msg" role="status"></p>
+    <div class="camera__bottom">
+      <div class="camera__last" id="cam-last" aria-hidden="true"><span id="cam-taken">0</span></div>
+      <button type="button" class="camera__shutter" id="cam-shutter" aria-label="Tomar foto"><span></span></button>
+      <button type="button" class="camera__icon camera__icon--lg" id="cam-flip" aria-label="Cambiar entre cámara frontal y trasera">
+        <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.6-4.5M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.6 4.5M20 20v-4h-4"/></svg></button>
+    </div>
+  </dialog>
+
+  <dialog class="viewer" id="viewer" aria-label="Foto ampliada">
+    <button type="button" class="viewer__close" id="viewer-close" aria-label="Cerrar">×</button>
+    <button type="button" class="viewer__nav viewer__nav--prev" id="viewer-prev" aria-label="Foto anterior">‹</button>
+    <figure class="viewer__fig">
+      <img id="viewer-img" alt="">
+      <figcaption id="viewer-cap"></figcaption>
+    </figure>
+    <button type="button" class="viewer__nav viewer__nav--next" id="viewer-next" aria-label="Foto siguiente">›</button>
+  </dialog>
 </section>
 
 <!-- SEDE -->
@@ -359,7 +446,7 @@
       </section>
 
       <div class="pnl pnl--chiflon" data-place="chiflon">
-        <img class="pnl__photo" src="assets/el-chiflon.jpg" alt="Cascada Velo de Novia y pozas turquesa en El Chiflón" loading="lazy">
+        <img class="pnl__photo" src="assets/el-chiflon.jpg" alt="Vista aérea de una cascada de El Chiflón cayendo a una poza turquesa entre la selva" loading="lazy">
         <div class="pnl__shade"></div>
         <div class="pnl__text">
           <div class="pnl__dist">A 2 H 30 MIN · APROX.</div>
