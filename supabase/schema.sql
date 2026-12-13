@@ -5,7 +5,9 @@
 --
 -- La página solo usa la clave pública (anon / publishable). Con ella:
 --   · NO puede leer la lista de egresados ni las confirmaciones.
---   · Solo busca un egresado a la vez (por matrícula o nombre) y confirma por medio de funciones.
+--   · Solo busca un egresado a la vez, por su matrícula completa, y lo registra por medio de funciones.
+--   · Cada matrícula se registra una sola vez. Los cambios los hace SECIM desde el panel.
+--   · Lealit pide los pases con un secreto aparte; sin él, la clave pública no los entrega.
 --   · Sube fotos solo en el horario de la cámara y hasta un tope;
 --     las ve cuando se revela el álbum.
 -- Ustedes ven y exportan todo desde el panel de Supabase (Table Editor).
@@ -23,6 +25,8 @@ create table if not exists public.ajustes (
 alter table public.ajustes add column if not exists fotos_desde timestamptz not null default '2027-05-16 08:00:00-06';
 alter table public.ajustes add column if not exists fotos_hasta timestamptz not null default '2027-05-16 14:00:00-06';
 alter table public.ajustes add column if not exists fotos_max   int         not null default 3000;
+-- Último día para registrarse (vacío = sin límite). Ejemplo: update public.ajustes set confirmar_hasta = '2027-04-30';
+alter table public.ajustes add column if not exists confirmar_hasta date;
 insert into public.ajustes (id) values (1) on conflict (id) do nothing;
 
 -- ---------- Egresados ----------
@@ -42,7 +46,9 @@ insert into public.egresados (matricula, nombre, programa) values
   ('SEC-2025-0309', 'Karla Díaz Torres',  'Especialidad en Fisiopatología del Pie Diabético')
 on conflict (matricula) do nothing;
 
--- ---------- Confirmaciones (una por egresado; si vuelve a confirmar, se actualiza) ----------
+-- ---------- Confirmaciones (una por egresado) ----------
+-- Para corregir a alguien: Table Editor > confirmaciones > edita su fila.
+-- Para que pueda registrarse otra vez desde la página: borra su fila.
 create table if not exists public.confirmaciones (
   matricula        text primary key references public.egresados (matricula) on delete cascade,
   lugar_accesible  boolean not null default false,
@@ -52,6 +58,10 @@ create table if not exists public.confirmaciones (
 );
 -- Cuándo aceptó el egresado el uso del dato de lugar accesible y de los nombres de sus acompañantes
 alter table public.confirmaciones add column if not exists consentimiento_en timestamptz;
+-- Clave del pase: va en el QR y en el enlace de Lealit. Es al azar, no dice de quién es y no se repite.
+-- Si borras la fila para que alguien se registre otra vez, su pase anterior deja de servir.
+alter table public.confirmaciones add column if not exists pase text not null default replace(gen_random_uuid()::text, '-', '');
+create unique index if not exists confirmaciones_pase on public.confirmaciones (pase);
 
 -- Vista para exportar la lista de acceso (una fila por persona)
 create or replace view public.lista_de_acceso with (security_invoker = true) as
@@ -105,17 +115,23 @@ create policy fotos_ver_revelado on public.fotos for select to anon, authenticat
 drop function if exists public.buscar_egresado(text, text);
 drop function if exists public.confirmar_asistencia(text, text, boolean, jsonb, boolean);
 drop function if exists public.confirmar_asistencia(text, boolean, jsonb);
+drop function if exists public.buscar_egresado(text); -- buscaba también por nombre
 
--- Busca un egresado por matrícula exacta o por nombre (devuelve como máximo uno)
-create or replace function public.buscar_egresado(q text)
-returns table (matricula text, nombre text, programa text)
-language sql stable security definer set search_path = public, extensions as $$
-  select e.matricula, e.nombre, e.programa
-    from public.egresados e
-   where char_length(trim(q)) >= 3
-     and (upper(e.matricula) = upper(trim(q))
-          or unaccent(lower(e.nombre)) like '%' || unaccent(lower(trim(q))) || '%')
-   order by (upper(e.matricula) = upper(trim(q))) desc, e.nombre
+-- Compara matrículas sin guiones, espacios ni mayúsculas
+create or replace function public.matricula_limpia(m text)
+returns text language sql immutable set search_path = public as $$
+  select upper(regexp_replace(coalesce(m, ''), '[^A-Za-z0-9]', '', 'g'));
+$$;
+
+-- Busca un egresado por su matrícula completa. personas = lugares que ya registró (0 = todavía no se registra).
+-- No devuelve los nombres de los acompañantes: quien consulta solo sabe la matrícula.
+create function public.buscar_egresado(q text)
+returns table (matricula text, nombre text, programa text, personas int)
+language sql stable security definer set search_path = public as $$
+  select e.matricula, e.nombre, e.programa, coalesce(c.personas, 0)
+    from public.egresados e left join public.confirmaciones c using (matricula)
+   where char_length(public.matricula_limpia(q)) >= 4
+     and public.matricula_limpia(e.matricula) = public.matricula_limpia(q)
    limit 1;
 $$;
 
@@ -125,6 +141,7 @@ returns json
 language sql stable security definer set search_path = public as $$
   select json_build_object(
     'cupo',           a.cupo,
+    'confirmar_hasta', a.confirmar_hasta,
     'ocupados',       coalesce((select sum(personas) from public.confirmaciones), 0),
     'fotos',          (select count(*) from public.fotos where aprobada),
     'revelar_en',     a.revelar_en,
@@ -134,8 +151,7 @@ language sql stable security definer set search_path = public as $$
   from public.ajustes a where a.id = 1;
 $$;
 
--- Guarda (o actualiza) la confirmación de un egresado. Si hay acompañantes
--- o lugar accesible, pide el consentimiento del egresado.
+-- Registra a un egresado una sola vez. Si hay acompañantes o lugar accesible, pide su consentimiento.
 create or replace function public.confirmar_asistencia(
   p_matricula text, p_lugar_accesible boolean, p_acompanantes jsonb, p_consentimiento boolean default false)
 returns json
@@ -145,10 +161,18 @@ declare
   v_personas int;
   v_otros    int;
   v_cupo     int;
+  v_hasta    date;
   v_limpios  jsonb;
+  v_pase     text;
 begin
-  select e.matricula into v_mat from public.egresados e where upper(e.matricula) = upper(trim(p_matricula));
+  -- Bloquea la fila de ajustes: dos registros al mismo tiempo no pueden pasarse del cupo
+  select cupo, confirmar_hasta into v_cupo, v_hasta from public.ajustes where id = 1 for update;
+  if (now() at time zone 'America/Mexico_City')::date > v_hasta then raise exception 'registro_cerrado'; end if;
+
+  select e.matricula into v_mat from public.egresados e
+   where public.matricula_limpia(e.matricula) = public.matricula_limpia(p_matricula);
   if v_mat is null then raise exception 'matricula_no_encontrada'; end if;
+  if exists (select 1 from public.confirmaciones where matricula = v_mat) then raise exception 'ya_registrado'; end if;
 
   if jsonb_typeof(p_acompanantes) <> 'array' or jsonb_array_length(p_acompanantes) > 3 then
     raise exception 'acompanantes_invalidos';
@@ -169,23 +193,20 @@ begin
   end if;
 
   v_personas := 1 + jsonb_array_length(v_limpios);
-  select cupo into v_cupo from public.ajustes where id = 1;
-  select coalesce(sum(personas), 0) into v_otros from public.confirmaciones where matricula <> v_mat;
+  select coalesce(sum(personas), 0) into v_otros from public.confirmaciones;
   if v_otros + v_personas > v_cupo then raise exception 'sin_cupo'; end if;
 
   insert into public.confirmaciones (matricula, lugar_accesible, acompanantes, confirmado_en, consentimiento_en)
   values (v_mat, coalesce(p_lugar_accesible, false), v_limpios, now(),
           case when coalesce(p_consentimiento, false) then now() end)
-  on conflict (matricula) do update
-     set lugar_accesible   = excluded.lugar_accesible,
-         acompanantes      = excluded.acompanantes,
-         confirmado_en     = now(),
-         consentimiento_en = excluded.consentimiento_en;
+  returning pase into v_pase;
 
-  return json_build_object('personas', v_personas, 'ocupados', v_otros + v_personas, 'cupo', v_cupo);
+  -- La clave del pase solo se entrega aquí, a quien hizo el registro
+  return json_build_object('personas', v_personas, 'ocupados', v_otros + v_personas, 'cupo', v_cupo, 'pase', v_pase);
 end;
 $$;
 
+revoke all on function public.matricula_limpia(text) from public;
 revoke all on function public.buscar_egresado(text) from public;
 revoke all on function public.estado_evento() from public;
 revoke all on function public.camara_abierta() from public;
@@ -194,6 +215,73 @@ grant execute on function public.buscar_egresado(text) to anon, authenticated;
 grant execute on function public.estado_evento() to anon, authenticated;
 grant execute on function public.camara_abierta() to anon, authenticated;
 grant execute on function public.confirmar_asistencia(text, boolean, jsonb, boolean) to anon, authenticated;
+
+-- ---------- Conexión con Lealit (pase en el celular y escaneo en la entrada) ----------
+-- Lealit pide los datos con un secreto que solo conoce su servidor. Aquí se guarda únicamente su huella.
+-- Para conectarlo (una sola vez): SQL Editor > ejecuta  select public.crear_secreto_lealit();
+-- Copia el resultado y pégalo en Lealit > Negocios > SECIM > Registro en otra página. No lo pongas en la página.
+-- Si lo ejecutas otra vez se crea uno nuevo y el anterior deja de servir.
+-- Para cortar la conexión: delete from public.conexion_lealit;
+create table if not exists public.conexion_lealit (
+  id         int primary key default 1 check (id = 1),
+  huella     text not null,
+  creado_en  timestamptz not null default now()
+);
+alter table public.conexion_lealit enable row level security;
+revoke all on public.conexion_lealit from anon, authenticated;
+
+create or replace function public.crear_secreto_lealit()
+returns text language plpgsql set search_path = public as $$
+declare
+  v_secreto text := replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', '');
+begin
+  insert into public.conexion_lealit (id, huella) values (1, encode(sha256(convert_to(v_secreto, 'UTF8')), 'hex'))
+  on conflict (id) do update set huella = excluded.huella, creado_en = now();
+  return v_secreto;
+end;
+$$;
+
+create or replace function public.revisar_secreto_lealit(p_secreto text)
+returns void language plpgsql stable security definer set search_path = public as $$
+begin
+  if not exists (select 1 from public.conexion_lealit
+                  where huella = encode(sha256(convert_to(coalesce(p_secreto, ''), 'UTF8')), 'hex')) then
+    raise exception 'secreto_incorrecto' using errcode = '28000';
+  end if;
+end;
+$$;
+
+-- Lo único que recibe Lealit: nombres, quién es egresado y quién acompaña, y si prefieren un lugar accesible.
+-- No recibe la matrícula ni el posgrado (así lo dice el aviso de privacidad).
+create or replace function public.pase_validar(p_secreto text, p_pase text)
+returns json
+language plpgsql stable security definer set search_path = public as $$
+begin
+  perform public.revisar_secreto_lealit(p_secreto);
+  return (select json_build_object('pase', c.pase, 'nombre', e.nombre, 'lugar_accesible', c.lugar_accesible, 'acompanantes', c.acompanantes)
+            from public.confirmaciones c join public.egresados e using (matricula)
+           where c.pase = p_pase);
+end;
+$$;
+
+-- La lista completa, para tenerla en la entrada y que los cambios que haga SECIM lleguen solos a los pases
+create or replace function public.pases_lista(p_secreto text)
+returns json
+language plpgsql stable security definer set search_path = public as $$
+begin
+  perform public.revisar_secreto_lealit(p_secreto);
+  return (select coalesce(json_agg(json_build_object('pase', c.pase, 'nombre', e.nombre, 'lugar_accesible', c.lugar_accesible,
+                                                     'acompanantes', c.acompanantes) order by c.confirmado_en), '[]'::json)
+            from public.confirmaciones c join public.egresados e using (matricula));
+end;
+$$;
+
+revoke all on function public.crear_secreto_lealit() from public, anon, authenticated;
+revoke all on function public.revisar_secreto_lealit(text) from public, anon, authenticated;
+revoke all on function public.pase_validar(text, text) from public;
+revoke all on function public.pases_lista(text) from public;
+grant execute on function public.pase_validar(text, text) to anon, authenticated;
+grant execute on function public.pases_lista(text) to anon, authenticated;
 
 -- ---------- Almacenamiento de las fotos ----------
 -- Público para mostrar el álbum; los nombres son aleatorios y la lista de fotos

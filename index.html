@@ -2,268 +2,594 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Clausura de Posgrados SECIM 2027</title>
-<meta name="claude:search" content="Página de confirmación de asistencia para una ceremonia de clausura de posgrados, en español. Los egresados buscan su matrícula, eligen acompañantes y ven un pase digital con código QR. Diseño azul marino y dorado con mascota león, cuenta regresiva, programa, sede, lugares turísticos y preguntas frecuentes. Similar a una landing page de evento o invitación de graduación.">
 <meta name="description" content="Confirma tu asistencia a la Clausura de Posgrados 2027 de la Universidad SECIM. Domingo 16 de mayo de 2027, Tuxtla Gutiérrez, Chiapas.">
+<meta property="og:title" content="Clausura de Posgrados SECIM 2027">
+<meta property="og:description" content="Domingo 16 de mayo de 2027, Salón Yaxchilán, Centro de Convenciones, Tuxtla Gutiérrez. Confirma tu asistencia y recibe tu pase.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_MX">
+<meta name="theme-color" content="#000054">
+<link rel="icon" href="assets/huella.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Allura&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400..800&family=Yellowtail&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="assets/canon-noche.webp">
+<link rel="preload" as="image" href="assets/garra/cuerpo.webp">
 <link rel="stylesheet" href="styles.css">
+<script>document.documentElement.classList.add('js')</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js" defer></script>
+<script src="assets/vendor/qrcode.js" defer></script>
+<script src="config.js" defer></script>
 <script src="app.js" defer></script>
+<script src="movimiento.js" defer></script>
+<script src="camara.js" defer></script>
 </head>
 <body>
-<div class="page">
+<a class="saltar" href="#confirmar">Ir a confirmar asistencia</a>
 
-<!-- NAV -->
-<header class="nav">
-  <img class="nav__logo" src="assets/logo-secim.png" alt="Universidad SECIM">
-  <nav class="nav__links" aria-label="Principal">
-    <a href="#evento">El evento</a>
-    <a href="#fotos">Fotos</a>
-    <a href="#sede">Sede</a>
-    <a href="#chiapas">Descubre Chiapas</a>
-    <a href="#cultura">Cultura</a>
-    <a href="#dudas">Dudas</a>
-    <a href="#confirmar" class="nav__cta">Confirmar asistencia</a>
-  </nav>
+<svg class="simbolos" aria-hidden="true" width="0" height="0">
+  <symbol id="huella" viewBox="0 0 64 64"><path d="M32 29c-9.4 0-17.6 8.2-17.6 16.8 0 6 4.3 9.2 9.2 9.2 3.4 0 5.4-1.7 8.4-1.7s5 1.7 8.4 1.7c4.9 0 9.2-3.2 9.2-9.2C49.6 37.2 41.4 29 32 29z"/><ellipse cx="10.6" cy="27.4" rx="5.6" ry="8" transform="rotate(-24 10.6 27.4)"/><ellipse cx="23.6" cy="15.8" rx="6" ry="9" transform="rotate(-8 23.6 15.8)"/><ellipse cx="40.4" cy="15.8" rx="6" ry="9" transform="rotate(8 40.4 15.8)"/><ellipse cx="53.4" cy="27.4" rx="5.6" ry="8" transform="rotate(24 53.4 27.4)"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-camara" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+  <symbol id="i-flecha" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-ws" viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 14.4c-.3-.2-1.8-.9-2-1-.3-.1-.5-.1-.7.2l-.9 1.1c-.2.2-.4.3-.7.1a8 8 0 0 1-2.4-1.5 9 9 0 0 1-1.6-2c-.2-.3 0-.5.1-.6l.4-.6.3-.5v-.5L9 6.9c-.2-.6-.5-.5-.7-.5h-.5c-.2 0-.6.1-.8.4-.3.3-1.1 1-1.1 2.5s1.1 2.9 1.2 3c.2.3 2.1 3.3 5.1 4.5 1.8.8 2.5.8 3.4.7.5-.1 1.7-.7 2-1.4.2-.7.2-1.3.1-1.4 0-.1-.2-.2-.2-.3z"/><path d="M12 0a12 12 0 0 0-10.2 17.9L.1 24l6.3-1.7A11.9 11.9 0 1 0 12 0zm0 21.8c-1.8 0-3.5-.5-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4A9.9 9.9 0 1 1 12 21.8z"/></symbol>
+  <symbol id="i-birrete" viewBox="0 0 120 92"><path fill="#1b1b86" d="M28 42v25c12 13 52 13 64 0V42L60 57z"/><path fill="#3434b8" d="M60 4l56 25-56 26L4 29z"/><path fill="none" stroke="#fcbf00" stroke-width="3" stroke-linejoin="round" d="M60 4l56 25-56 26L4 29z"/><path fill="none" stroke="#fcbf00" stroke-width="4" stroke-linecap="round" d="M60 29l36 9v24"/><path fill="#fcbf00" d="M90 60h12l3 22H87z"/></symbol>
+  <symbol id="i-wallet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h11v4"/><rect x="3" y="8" width="18" height="12" rx="3"/><path d="M21 12h-4a2 2 0 0 0 0 4h4"/></symbol>
+  <symbol id="i-bajar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></symbol>
+</svg>
+
+<header class="barra" id="barra">
+  <div class="barra__dentro">
+    <a class="barra__logo" href="#inicio"><img src="assets/logo-secim.png" alt="Universidad SECIM" width="900" height="539"></a>
+    <button type="button" class="barra__menu" id="menu" aria-expanded="false" aria-controls="nav"><span></span><span></span><span class="sr">Menú</span></button>
+    <nav class="barra__nav" id="nav" aria-label="Principal">
+      <a href="#programa">Programa</a>
+      <a href="#sede">Sede</a>
+      <a href="#viaje">Tu viaje</a>
+      <a href="#fotos" data-camara hidden>Cámara</a>
+      <a href="#dudas">Dudas</a>
+      <a href="#confirmar" class="boton boton--oro barra__cta" data-cta>Confirmar asistencia</a>
+    </nav>
+  </div>
 </header>
 
 <main>
-<!-- HERO -->
-<section id="evento" class="hero">
-  <div class="hero__glow" aria-hidden="true"></div>
-  <div class="hero__outline" aria-hidden="true">CLAUSURA 2027</div>
-  <div id="sparks" aria-hidden="true"></div>
+<!-- PORTADA -->
+<section id="inicio" class="portada">
+  <div class="portada__escena" id="escena" aria-hidden="true">
+    <div class="portada__estrellas"></div>
+    <div class="portada__sol"></div>
+    <svg class="portada__aves" viewBox="0 0 200 80" fill="none" stroke="#00003A" stroke-width="3" stroke-linecap="round"><path class="ave" d="M10 40q10-12 18 0q8-12 18 0"/><path class="ave" d="M62 18q8-10 14 0q6-10 14 0"/><path class="ave" d="M104 46q7-9 12 0q5-9 12 0"/><path class="ave" d="M150 24q6-8 10 0q4-8 10 0"/></svg>
+    <img class="portada__canon" src="assets/canon-noche.webp" alt="">
+    <div class="portada__velo"></div>
+  </div>
+  <div class="portada__birretes" id="birretes" aria-hidden="true"><svg><use href="#i-birrete"/></svg><svg><use href="#i-birrete"/></svg><svg><use href="#i-birrete"/></svg><svg><use href="#i-birrete"/></svg></div>
+  <div class="portada__garra garra" id="portada-garra" role="img" aria-label="Garra, el león de SECIM, saluda con toga, estola y birrete de graduado"><div class="garra__pose garra__pose--saluda"><img class="garra__brazo" src="assets/garra/brazo.webp" alt="" width="672" height="1164" fetchpriority="high"><img src="assets/garra/cuerpo.webp" alt="" width="672" height="1164" fetchpriority="high"><img class="garra__risa" src="assets/garra/risa.webp" alt="" width="672" height="1164" fetchpriority="high"></div></div>
 
-  <div class="hero__inner">
-    <div class="hero__copy">
-      <div class="pill">GENERACIÓN DE POSGRADO · TUXTLA GUTIÉRREZ, CHIAPAS</div>
-      <h1>Clausura de<br><span class="gold">Posgrados</span> 2027</h1>
-      <p class="hero__script">Transforma tu futuro y deja huella</p>
-      <p class="lead hero__text">Domingo 16 de mayo de 2027. Confirma tu asistencia, registra a tus acompañantes y recibe tu pase digital para entrar a la ceremonia.</p>
-      <div class="hero__ctas">
-        <a href="#confirmar" class="btn btn--gold btn--lg lift">Confirmar mi asistencia
-          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-        <a href="#chiapas" class="btn btn--ghost btn--lg lift">Conoce Chiapas</a>
-      </div>
-
-      <div class="countdown" role="timer" aria-label="Cuenta regresiva">
-        <div class="countdown__cell"><div class="countdown__value" data-cd="d">0</div><div class="countdown__label">DÍAS</div></div>
-        <div class="countdown__cell"><div class="countdown__value" data-cd="h">00</div><div class="countdown__label">HORAS</div></div>
-        <div class="countdown__cell"><div class="countdown__value" data-cd="m">00</div><div class="countdown__label">MIN</div></div>
-        <div class="countdown__cell"><div class="countdown__value" data-cd="s">00</div><div class="countdown__label">SEG</div></div>
-      </div>
-    </div>
-
-    <div class="hero__art">
-      <div class="hero__ring" aria-hidden="true"></div>
-      <div class="hero__halo" aria-hidden="true"></div>
-      <img class="hero__snake" src="assets/serpiente.png" alt="" aria-hidden="true">
-      <img class="hero__mascot" src="assets/garra-frente.png" alt="Garra, la mascota de SECIM">
-      <div class="hero__bubble">¡Te espero en la ceremonia!</div>
+  <div class="portada__texto ancho">
+    <h1 id="nombre"><span class="invita"><em class="firma">Te invitamos a la</em></span> <span>Clausura de</span> <span class="oro">Posgrados</span> <span>2027</span></h1>
+    <img class="portada__lema" src="assets/lema.png" alt="Transforma tu futuro y deja huella" width="1400" height="139">
+    <p id="portada-bajada">Confirma tu asistencia, registra a quienes te acompañan y recibe el pase con el que entran a la ceremonia.</p>
+    <div class="portada__acciones">
+      <a href="#confirmar" class="boton boton--oro boton--grande" data-cta>Confirmar asistencia</a>
+      <a href="#programa" class="enlace">Ver el programa</a>
     </div>
   </div>
-
-  <svg class="hero__mountains" aria-hidden="true" viewBox="0 0 1440 260" preserveAspectRatio="none">
-    <path d="M0 260V120l90-30 70 40 110-90 80 60 120-70 90 80 140-60 100 50 130-90 110 70 120-40 100 60 160-50v250z" fill="#0b0b6e"/>
-    <path d="M0 260V170l120-40 90 30 140-70 100 60 150-40 120 50 130-60 110 40 140-30 120 50 100-20 120 30v100z" fill="#07074f"/>
-    <path d="M0 260V215l160-25 140 20 170-35 150 30 180-20 160 25 170-30 160 20 150-10v105z" fill="#00003a"/>
-  </svg>
 </section>
 
-<!-- MARQUEE -->
-<div class="marquee" aria-hidden="true">
-  <div class="marquee__track">
-    <span>TRANSFORMA TU FUTURO ✦ DEJA HUELLA ✦ CLAUSURA DE POSGRADOS 2027 ✦ 16 DE MAYO ✦ TUXTLA GUTIÉRREZ ✦ UNIVERSIDAD SECIM ✦ </span>
-    <span>TRANSFORMA TU FUTURO ✦ DEJA HUELLA ✦ CLAUSURA DE POSGRADOS 2027 ✦ 16 DE MAYO ✦ TUXTLA GUTIÉRREZ ✦ UNIVERSIDAD SECIM ✦ </span>
+<div class="cinta">
+  <div class="ancho">
+    <dl class="boleto">
+      <div><dt>Fecha</dt><dd>Domingo 16 de mayo de 2027<span class="boleto__sub" data-dato="horas"></span></dd></div>
+      <div><dt>Sede</dt><dd>Salón Yaxchilán<span class="boleto__sub">Centro de Convenciones</span></dd></div>
+      <div class="boleto__cuenta" id="faltan">
+        <dt>Faltan</dt>
+        <dd class="reloj" id="reloj" role="timer">
+          <span class="reloj__grupo" aria-hidden="true" data-u="d"><span class="reloj__fichas" data-n="3"></span><small>días</small></span>
+          <svg aria-hidden="true"><use href="#huella"/></svg>
+          <span class="reloj__grupo" aria-hidden="true" data-u="h"><span class="reloj__fichas" data-n="2"></span><small>horas</small></span>
+          <svg aria-hidden="true"><use href="#huella"/></svg>
+          <span class="reloj__grupo" aria-hidden="true" data-u="m"><span class="reloj__fichas" data-n="2"></span><small>min</small></span>
+          <svg aria-hidden="true"><use href="#huella"/></svg>
+          <span class="reloj__grupo reloj__grupo--seg" aria-hidden="true" data-u="s"><span class="reloj__fichas" data-n="2"></span><small>seg</small></span>
+        </dd>
+      </div>
+    </dl>
   </div>
 </div>
 
 <!-- CONFIRMAR -->
-<section id="confirmar" class="rsvp">
-  <div class="wrap">
-    <div class="rsvp__head rv">
-      <div class="eyebrow eyebrow--dark">PASO A PASO · MENOS DE UN MINUTO</div>
-      <h2 class="section-title">Confirma tu asistencia</h2>
-      <p class="lead">Escribe tu matrícula o tu nombre. Tus datos aparecen solos y recibes tu pase con código QR para entrar el día del evento.</p>
-    </div>
+<section id="confirmar" class="confirmar">
+  <div class="ancho confirmar__reja">
+    <div class="confirmar__forma">
+      <h2 class="titulo">Confirma tu <em class="firma">asistencia</em></h2>
+      <p class="entrada">Solo necesitas tu matrícula. Al final tienes tu pase con código QR.<span data-dato="limite"></span></p>
 
-    <div class="rsvp__grid">
-      <form class="card rv" id="rsvp-form" novalidate>
-        <label class="field-label" for="busca">Matrícula o nombre completo</label>
-        <div class="search">
-          <input id="busca" type="text" autocomplete="off" placeholder="Ej. SEC-2025-0142 o Ana Gómez" aria-describedby="busca-hint">
-          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5b5b9a" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-        </div>
-        <!-- Quita esta pista cuando cargues la lista real de egresados -->
-        <p class="hint" id="busca-hint">Prueba con: SEC-2025-0142, Luis o Karla (datos de ejemplo)</p>
+      <ol class="pasos" id="pasos" aria-label="Avance">
+        <li data-paso="1"><svg aria-hidden="true"><use href="#huella"/></svg><span>Búscate</span></li>
+        <li data-paso="2"><svg aria-hidden="true"><use href="#huella"/></svg><span>Acompañantes</span></li>
+        <li data-paso="3"><svg aria-hidden="true"><use href="#huella"/></svg><span>Tu pase</span></li>
+      </ol>
 
-        <div aria-live="polite">
-          <div class="found" id="found" hidden>
-            <div class="found__avatar" id="found-initials"></div>
-            <div style="min-width: 0">
-              <div class="found__name" id="found-name"></div>
-              <div class="found__prog" id="found-prog"></div>
-              <div class="found__mat">MATRÍCULA <span id="found-mat"></span> · DATOS VERIFICADOS</div>
+      <p class="prueba" id="prueba" hidden>Modo de prueba: son datos de ejemplo y nada se guarda en la base de SECIM. <button type="button" id="borrar-pruebas">Empezar de cero</button></p>
+
+      <form class="hoja" id="rsvp-form" novalidate>
+        <!-- Paso 1 -->
+        <div class="paso" data-vista="1">
+          <h3 tabindex="-1">¿Quién se gradúa?</h3>
+          <p class="nota" id="cierre" hidden></p>
+          <label class="etiqueta" for="busca">Tu matrícula</label>
+          <input class="campo campo--grande" id="busca" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="search" maxlength="40" aria-describedby="busca-ayuda">
+          <p class="ayuda" id="busca-ayuda">Escríbela completa, con este formato: <strong data-dato="matricula"></strong>. Tu nombre y tu posgrado aparecen solos.</p>
+          <p class="ayuda" id="busca-prueba" hidden></p>
+          <div aria-live="polite">
+            <div class="hallazgo" id="found" hidden>
+              <div class="hallazgo__letras" id="found-initials" aria-hidden="true"></div>
+              <div class="hallazgo__datos">
+                <strong id="found-name"></strong>
+                <span id="found-prog"></span>
+                <span class="hallazgo__mat">Matrícula <span id="found-mat"></span></span>
+              </div>
             </div>
+            <div class="aviso" id="not-found" hidden></div>
           </div>
-          <div class="not-found" id="not-found" hidden>No encontramos esa matrícula. Revisa que esté bien escrita o escribe tu nombre completo.</div>
+          <div class="paso__pie"><button type="button" class="boton boton--marino boton--grande" id="soy-yo" disabled>Sí, soy yo</button></div>
         </div>
 
-        <div class="row">
-          <div>
-            <div class="row__title">¿Cuántos acompañantes llevas?</div>
-            <div class="row__sub">Hasta 3 por egresado (4 personas contigo)</div>
+        <!-- Paso 2 -->
+        <div class="paso" data-vista="2" hidden>
+          <h3 tabindex="-1">¿Cuántas personas te acompañan?</h3>
+          <div class="cuantos" id="cuantos" role="radiogroup" aria-label="Número de acompañantes">
+            <label><input type="radio" name="cuantos" value="0" checked><span>Nadie<small>1 lugar</small></span></label>
+            <label><input type="radio" name="cuantos" value="1"><span>1<small>2 lugares</small></span></label>
+            <label><input type="radio" name="cuantos" value="2"><span>2<small>3 lugares</small></span></label>
+            <label><input type="radio" name="cuantos" value="3"><span>3<small>4 lugares</small></span></label>
           </div>
-          <div class="stepper">
-            <button type="button" class="stepper__less" id="less" aria-label="Quitar acompañante">−</button>
-            <div class="stepper__value" id="companions" aria-live="polite">2</div>
-            <button type="button" class="stepper__more" id="more" aria-label="Agregar acompañante">+</button>
-          </div>
-        </div>
+          <div id="guest-list" class="invitados"></div>
+          <p class="ayuda">El máximo es de 3 acompañantes. ¿Necesitas más lugares? <a data-ws="quiero llevar más de 3 acompañantes. ¿Qué puedo hacer?" href="tel:+529612725497">Pregúntale a SECIM</a>.</p>
+          <p class="aviso" id="guests-error" role="alert" hidden>Escribe el nombre de cada acompañante para que aparezca en la lista de acceso.</p>
 
-        <!-- Lista de asistentes: nombre de cada acompañante y si alguien necesita un lugar accesible. -->
-        <div class="guests">
-          <div class="guests__intro">
-            <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7.5-4.6-9.3-9.2C1.3 8.3 3.6 4.5 7.3 4.5c2 0 3.6 1.1 4.7 2.7 1.1-1.6 2.7-2.7 4.7-2.7 3.7 0 6 3.8 4.6 7.3C19.5 16.4 12 21 12 21z"/></svg>
-            <p><strong>Queremos que todos estén cómodos.</strong> Si tú o alguno de tus acompañantes prefiere un lugar accesible (sin escalones, cerca de la entrada o con espacio para silla de ruedas), márcalo y lo tendremos listo.</p>
-          </div>
-          <div class="guest guest--me">
-            <div class="guest__head">Tú, egresado</div>
+          <div class="accesible">
             <label class="switch">
               <input type="checkbox" id="me-access">
+              <img class="signo" src="assets/accesible.svg" alt="" width="46" height="46">
+              <span>Yo prefiero un lugar accesible</span>
               <span class="switch__ui" aria-hidden="true"></span>
-              <span class="switch__text">Me gustaría un lugar accesible</span>
             </label>
+            <p>Sin escalones, cerca de la entrada o con espacio para silla de ruedas. Lo tendremos listo.</p>
           </div>
-          <div id="guest-list"></div>
-          <p class="guests__error" id="guests-error" role="alert" hidden>Escribe el nombre de cada acompañante para generar tu pase.</p>
 
+          <div class="paso__pie">
+            <button type="button" class="boton boton--claro boton--grande" data-ir="1">Atrás</button>
+            <button type="button" class="boton boton--marino boton--grande" id="a-revisar">Continuar</button>
+          </div>
+        </div>
+
+        <!-- Paso 3 -->
+        <div class="paso" data-vista="3" hidden>
+          <h3 tabindex="-1">Revisa tus datos</h3>
+          <ul class="resumen" id="resumen"></ul>
+          <p class="nota">Revisa bien los nombres. El pase se genera una sola vez y después los cambios se piden directamente a SECIM.</p>
           <!-- Consentimiento: solo aparece cuando aplica -->
-          <label class="check" id="consent-access-wrap" hidden>
+          <label class="casilla" id="consent-access-wrap" hidden>
             <input type="checkbox" id="consent-access">
             <span>Acepto que SECIM y Lealit usen el dato de lugar accesible solo para preparar y asignar ese lugar.</span>
           </label>
-          <label class="check" id="consent-guests-wrap" hidden>
+          <label class="casilla" id="consent-guests-wrap" hidden>
             <input type="checkbox" id="consent-guests">
             <span>Mis acompañantes saben que compartimos su nombre con SECIM y Lealit para el control de acceso.</span>
           </label>
-          <p class="guests__error" id="consent-error" role="alert" hidden>Marca las casillas de consentimiento para continuar.</p>
+          <p class="aviso" id="consent-error" role="alert" hidden>Marca las casillas de consentimiento para continuar.</p>
+          <p class="aviso" id="rsvp-error" role="alert" hidden></p>
+          <div class="lugares" id="lugares" hidden>
+            <div class="lugares__barra"><span id="seats-fill"></span></div>
+            <p id="seats-note"></p>
+          </div>
+          <div class="paso__pie">
+            <button type="button" class="boton boton--claro boton--grande" data-ir="2">Atrás</button>
+            <button type="submit" class="boton boton--oro boton--grande" id="confirm">Generar mi pase</button>
+          </div>
+          <p class="ayuda ayuda--centro">Al generar tu pase aceptas el <a href="aviso-de-privacidad.html" target="_blank" rel="noopener">aviso de privacidad</a>.</p>
         </div>
 
-        <div class="seats">
-          <div class="seats__head"><span>Lugares en el recinto</span><span><span id="seats-left">72</span> disponibles</span></div>
-          <div class="seats__bar"><div class="seats__fill" id="seats-fill" style="width: 64%"></div></div>
-          <div class="seats__note" id="seats-note">Cupo de ejemplo: 200 lugares</div>
+        <!-- Listo -->
+        <div class="paso paso--listo" data-vista="4" hidden>
+          <h3 tabindex="-1" id="listo-titulo">¡Listo! Dejaste huella</h3>
+          <p id="listo-texto"></p>
+          <div class="listo__acciones">
+            <a class="boton boton--oro boton--grande" id="wallet" href="#" hidden><svg aria-hidden="true"><use href="#i-wallet"/></svg>Agregar a mi Wallet</a>
+            <button type="button" class="boton boton--marino boton--grande" id="guardar-pase"><svg aria-hidden="true"><use href="#i-bajar"/></svg>Guardar mi pase</button>
+            <a class="boton boton--claro boton--grande" data-cal="ics" href="#" download="clausura-posgrados-secim-2027.ics"><svg aria-hidden="true"><use href="#i-cal"/></svg>Al calendario</a>
+          </div>
+          <p class="listo__nota" id="wallet-nota" hidden>Si estás en la computadora, escanea el código de tu pase con la cámara de tu celular y guárdalo ahí.</p>
+          <p class="listo__cambios"><a class="enlace" data-ws="ya generé mi pase y necesito hacer un cambio: " href="tel:+529612725497">Pedir un cambio a SECIM</a><button type="button" class="enlace" id="otra-persona">Registrar a otra persona</button></p>
         </div>
-
-        <button type="submit" class="confirm-btn lift" id="confirm">Busca tu matrícula para continuar</button>
-        <p class="guests__error rsvp__error" id="rsvp-error" role="alert" hidden></p>
-        <p class="rsvp__privacy">Al confirmar aceptas el <a href="aviso-de-privacidad.html" target="_blank" rel="noopener">aviso de privacidad</a>.</p>
       </form>
+    </div>
 
-      <div class="pass-col rv">
-        <article class="pass" aria-label="Pase digital">
-          <div class="pass__top">
-            <img src="assets/logo-secim.png" alt="SECIM">
-            <div class="pass__tag">PASE DIGITAL<br>CLAUSURA 2027</div>
+    <div class="confirmar__pase">
+      <article class="pase" id="pase" aria-label="Pase de acceso">
+        <div class="pase__cara">
+          <img class="pase__serpiente" src="assets/serpiente.png" alt="" loading="lazy">
+          <div class="pase__alto"><img src="assets/logo-secim.png" alt="SECIM" width="900" height="539"><span>Pase de acceso</span></div>
+          <div class="pase__brocado"></div>
+          <p class="pase__rol">Se gradúa</p>
+          <p class="pase__nombre" id="pass-name">Tu nombre aquí</p>
+          <p class="pase__prog" id="pass-prog">Tu programa de posgrado</p>
+          <dl class="pase__datos">
+            <div><dt>Fecha</dt><dd>16 may 2027</dd></div>
+            <div data-si="horaRegistro" hidden><dt>Llegada</dt><dd data-dato="horaRegistro"></dd></div>
+            <div data-si="horaInicio" hidden><dt>Inicio</dt><dd data-dato="horaInicio"></dd></div>
+            <div><dt>Salón</dt><dd>Yaxchilán</dd></div>
+            <div><dt>Personas</dt><dd id="pass-people">1</dd></div>
+          </dl>
+          <p class="pase__con" id="pass-guests" hidden></p>
+          <p class="pase__acc" id="pass-access" hidden><img class="signo" src="assets/accesible.svg" alt="">Con lugar accesible</p>
+        </div>
+        <div class="pase__talon">
+          <div class="pase__qr" id="qr"><svg aria-hidden="true"><use href="#huella"/></svg></div>
+          <p id="qr-texto">Tu código QR aparece aquí al generar tu pase.</p>
+        </div>
+        <svg class="sello" id="sello" viewBox="0 0 160 160" role="img" aria-label="Pase listo" hidden>
+          <defs><path id="aro" d="M22 80a58 58 0 1 1 116 0a58 58 0 1 1-116 0"/></defs>
+          <circle cx="80" cy="80" r="76" fill="none" stroke="currentColor" stroke-width="5"/>
+          <circle cx="80" cy="80" r="46" fill="none" stroke="currentColor" stroke-width="2.5"/>
+          <text fill="currentColor"><textPath href="#aro" textLength="356">PASE LISTO ✦ DEJA HUELLA ✦ </textPath></text>
+          <use href="#huella" x="52" y="50" width="56" height="56" fill="currentColor"/>
+        </svg>
+      </article>
+    </div>
+  </div>
+
+  <dialog class="ventana" id="ya" aria-labelledby="ya-titulo">
+    <img class="ventana__garra" src="assets/garra/explica.webp" alt="" width="672" height="1164" loading="lazy">
+    <div>
+      <h3 id="ya-titulo"></h3>
+      <p id="ya-texto"></p>
+      <div class="ventana__pie">
+        <button type="button" class="boton boton--oro boton--grande" id="ya-pase">Ver mi pase</button>
+        <a class="boton boton--claro boton--grande" id="ya-cambio" data-ws="ya tengo mi pase y necesito hacer un cambio: " href="tel:+529612725497"><svg aria-hidden="true"><use href="#i-ws"/></svg>Pedir un cambio</a>
+      </div>
+    </div>
+    <button type="button" class="ventana__cerrar" id="ya-cerrar" aria-label="Cerrar">×</button>
+  </dialog>
+</section>
+
+<!-- PROGRAMA: en escritorio el recorrido avanza con el scroll; en celular se desliza con el dedo -->
+<section id="programa" class="programa">
+  <div class="recorrido" id="recorrido">
+    <div class="recorrido__fijo">
+      <div class="riel" id="riel">
+        <div class="riel__inicio">
+          <h2 class="titulo">Así será tu <em class="firma">gran día</em></h2>
+          <p class="entrada">La ceremonia abre con una entrada cultural chiapaneca, pensada para ti y para las familias que vienen de todo el país. Toca cada momento para ver el detalle.</p>
+        </div>
+        <ol class="escenas" id="escenas">
+          <li class="escena escena--recepcion" data-ambiente="brillos">
+            <div class="escena__cuadro">
+              <div class="escena__marco">
+                <img class="escena__fondo" src="assets/programa/recepcion-fondo.webp" alt="" width="960" height="1280" loading="lazy">
+                <span class="halo"></span>
+              </div>
+              <div class="escena__capa"><img class="escena__garra" src="assets/programa/recepcion-garra.webp" alt="Garra recibe a las familias en la entrada con un pase dorado" width="960" height="1280" loading="lazy"></div>
+              <canvas class="escena__aire" aria-hidden="true"></canvas>
+              <div class="escena__faldon">
+                <span class="momentos__hora" data-horario="0"></span>
+                <h3><button type="button" aria-expanded="false" aria-controls="detalle-0">Recepción<i aria-hidden="true"></i></button></h3>
+                <div class="escena__detalle" id="detalle-0"><div><ul><li>Procura llegar <strong>20 minutos antes</strong>.</li><li>Ten a la mano tu pase con código QR. Tus acompañantes entran con el mismo.</li><li>Si pediste un lugar accesible, el equipo los lleva hasta él.</li></ul></div></div>
+              </div>
+            </div>
+            <div class="escena__texto"><p>Escanean tu pase en la entrada y tomas tu lugar.</p></div>
+          </li>
+          <li class="escena escena--entrada" data-ambiente="confeti">
+            <div class="escena__cuadro">
+              <div class="escena__marco">
+                <img class="escena__fondo" src="assets/programa/entrada-fondo.webp" alt="" width="960" height="1280" loading="lazy">
+                
+              </div>
+              <div class="escena__capa"><img class="escena__garra" src="assets/programa/entrada-garra.webp" alt="Garra toca la marimba entre bailarinas con vestidos bordados y papel picado" width="960" height="1280" loading="lazy"></div>
+              <canvas class="escena__aire" aria-hidden="true"></canvas>
+              <div class="escena__faldon">
+                <span class="momentos__hora" data-horario="1"></span>
+                <h3><button type="button" aria-expanded="false" aria-controls="detalle-1">Entrada cultural<i aria-hidden="true"></i></button></h3>
+                <div class="escena__detalle" id="detalle-1"><div><div id="artista"><p>Un artista chiapaneco de danza, con trayectoria internacional, abre el evento. Muy pronto te lo presentamos aquí.</p></div></div></div>
+              </div>
+            </div>
+            <div class="escena__texto"><p>Música y danza tradicional chiapaneca.</p></div>
+          </li>
+          <li class="escena escena--ceremonia" data-ambiente="polvo">
+            <div class="escena__cuadro">
+              <div class="escena__marco">
+                <img class="escena__fondo" src="assets/programa/ceremonia-fondo.webp" alt="" width="960" height="1280" loading="lazy">
+                <span class="haz"></span><span class="haz haz--2"></span>
+              </div>
+              <div class="escena__capa"><img class="escena__garra" src="assets/programa/ceremonia-garra.webp" alt="Garra da un mensaje desde el podio frente a la generación" width="960" height="1280" loading="lazy"></div>
+              <canvas class="escena__aire" aria-hidden="true"></canvas>
+              <div class="escena__faldon">
+                <span class="momentos__hora" data-horario="2"></span>
+                <h3><button type="button" aria-expanded="false" aria-controls="detalle-2">Ceremonia protocolaria<i aria-hidden="true"></i></button></h3>
+                <div class="escena__detalle" id="detalle-2"><div><p>Orden del día</p><ul id="orden"><li>Honores</li><li>Mensaje de las autoridades</li><li>Palabras de la generación</li></ul></div></div>
+              </div>
+            </div>
+            <div class="escena__texto"><p>El acto solemne, con las autoridades y toda tu generación.</p></div>
+          </li>
+          <li class="escena escena--entrega" data-ambiente="brillos">
+            <div class="escena__cuadro">
+              <div class="escena__marco">
+                <img class="escena__fondo" src="assets/programa/entrega-fondo.webp" alt="" width="960" height="1280" loading="lazy">
+                
+              </div>
+              <div class="escena__capa"><img class="escena__garra" src="assets/programa/entrega-garra.webp" alt="Garra entrega un diploma a una egresada con toga y birrete" width="960" height="1280" loading="lazy"></div>
+              <canvas class="escena__aire" aria-hidden="true"></canvas>
+              <div class="escena__faldon">
+                <span class="momentos__hora" data-horario="3"></span>
+                <h3><button type="button" aria-expanded="false" aria-controls="detalle-3">Entrega de documentos<i aria-hidden="true"></i></button></h3>
+                <div class="escena__detalle" id="detalle-3"><div><ul><li>Escuchas tu nombre y pasas al frente.</li><li>Recibes tus documentos con toda tu generación.</li></ul></div></div>
+              </div>
+            </div>
+            <div class="escena__texto"><p>Pasas al frente a recibirlos y cierras esta etapa.</p></div>
+          </li>
+          <li class="escena escena--foto" data-ambiente="confeti">
+            <div class="escena__cuadro">
+              <div class="escena__marco">
+                <img class="escena__fondo" src="assets/programa/foto-fondo.webp" alt="" width="960" height="1280" loading="lazy">
+                <span class="flash"></span>
+              </div>
+              <div class="escena__capa"><img class="escena__garra" src="assets/programa/foto-garra.webp" alt="Garra abraza a una familia mientras vuelan los birretes" width="960" height="1280" loading="lazy"></div>
+              <canvas class="escena__aire" aria-hidden="true"></canvas>
+              <div class="escena__faldon">
+                <span class="momentos__hora" data-horario="4"></span>
+                <h3><button type="button" aria-expanded="false" aria-controls="detalle-4">Foto oficial<i aria-hidden="true"></i></button></h3>
+                <div class="escena__detalle" id="detalle-4"><div><ul><li>La foto de toda la generación.</li><li>Un momento con tu familia y con Garra.</li></ul></div></div>
+              </div>
+            </div>
+            <div class="escena__texto"><p>Con tu familia y con Garra.</p></div>
+          </li>
+          <li class="escena escena--comida" data-ambiente="vapor">
+            <div class="escena__cuadro">
+              <div class="escena__marco">
+                <img class="escena__fondo" src="assets/programa/comida-fondo.webp" alt="" width="960" height="1280" loading="lazy">
+                
+              </div>
+              <div class="escena__capa"><img class="escena__garra" src="assets/programa/comida-garra.webp" alt="Garra ofrece un plato junto a una mesa con tamales, tacos y una olla de barro" width="960" height="1280" loading="lazy"></div>
+              <canvas class="escena__aire" aria-hidden="true"></canvas>
+              <div class="escena__faldon">
+                <span class="momentos__hora" data-horario="5"></span>
+                <h3><button type="button" aria-expanded="false" aria-controls="detalle-5">Hora de comer<i aria-hidden="true"></i></button></h3>
+                <div class="escena__detalle" id="detalle-5"><div><p>¿Quién nos acompaña?</p><ul id="comida"><li>Muy pronto te decimos qué negocios estarán con nosotros.</li></ul></div></div>
+              </div>
+            </div>
+            <div class="escena__texto"><p>Afuera del salón te esperan los stands de comida.</p></div>
+          </li>
+        </ol>
+        <div class="riel__fin">
+          <p class="riel__cierre">Nos vemos el <em class="firma">16 de mayo</em></p>
+          <p class="programa__nota" id="horario-nota">Los horarios se publican aquí en cuanto estén confirmados.</p>
+          <a href="#confirmar" class="boton boton--oro boton--grande" data-cta>Confirmar asistencia</a>
+        </div>
+      </div>
+      <div class="sendero" id="sendero" aria-hidden="true">
+        <div class="sendero__huellas" id="huellas"></div>
+        <img class="sendero__garra" id="garra-camina" src="assets/garra-camina.webp" alt="" loading="lazy" width="461" height="858">
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="banda" id="banda" aria-hidden="true"><p>Transforma tu futuro <svg><use href="#huella"/></svg> <b>Deja huella</b> <svg><use href="#huella"/></svg> Transforma tu futuro <svg><use href="#huella"/></svg> <b>Deja huella</b> <svg><use href="#huella"/></svg> Transforma tu futuro</p></div>
+
+<!-- SEDE -->
+<section id="sede" class="sede">
+  <div class="ancho sede__video" id="sede-video" hidden></div>
+  <div class="ancho sede__reja">
+    <div class="sede__texto sube">
+      <h2 class="titulo">Salón Yaxchilán</h2>
+      <p class="entrada">Centro de Convenciones, Tuxtla Gutiérrez</p>
+      <address>Calz. Andrés Serra Rojas y Libramiento Norte s/n, El Retiro, Tuxtla Gutiérrez, Chiapas</address>
+      <p class="sede__ojo"><svg aria-hidden="true"><use href="#i-pin"/></svg><span>Ojo: es el <strong>Centro de Convenciones</strong>, no el Polyforum. El Polyforum es el edificio grande y redondo del mismo complejo.</span></p>
+      <div class="sede__acciones">
+        <a class="boton boton--marino boton--grande" id="sede-ruta" data-destino="Centro de Convenciones Polyforum Chiapas, Tuxtla Gutiérrez, Chiapas" href="https://www.google.com/maps/search/?api=1&amp;query=Centro%20de%20Convenciones%20Polyforum%20Chiapas" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-pin"/></svg>Cómo llegar</a>
+        <div class="cal">
+          <button type="button" class="boton boton--claro boton--grande" id="cal-toggle" aria-expanded="false" aria-controls="cal-menu"><svg aria-hidden="true"><use href="#i-cal"/></svg>Agregar al calendario</button>
+          <div class="cal__menu" id="cal-menu" hidden>
+            <a data-cal="google" href="#" target="_blank" rel="noopener">Google Calendar</a>
+            <a data-cal="ics" href="#" download="clausura-posgrados-secim-2027.ics">Apple u Outlook</a>
           </div>
-          <div class="pass__body">
-            <div class="pass__label">EGRESADO</div>
-            <div class="pass__name" id="pass-name">Tu nombre aquí</div>
-            <div class="pass__prog" id="pass-prog">Tu programa de posgrado</div>
-            <dl class="pass__meta">
-              <div><dt>FECHA</dt><dd>16 MAY</dd></div>
-              <div><dt>HORA</dt><dd>[HORA]</dd></div>
-              <div><dt>PERSONAS</dt><dd id="pass-people">3</dd></div>
-            </dl>
-            <div class="pass__guests" id="pass-guests" hidden></div>
-            <div class="pass__access" id="pass-access" hidden>Lugar accesible reservado</div>
+        </div>
+      </div>
+    </div>
+    <iframe class="sede__mapa" title="Mapa del Centro de Convenciones Polyforum Chiapas" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen
+      id="sede-mapa" src="https://www.google.com/maps?q=Centro%20de%20Convenciones%20Polyforum%20Chiapas%2C%20Tuxtla%20Guti%C3%A9rrez&amp;z=16&amp;output=embed"></iframe>
+  </div>
+</section>
+
+<!-- VIAJE: cada tarjeta se abre hasta llenar el escenario -->
+<section id="viaje" class="viaje">
+  <div class="ancho viaje__cabeza">
+    <h2 class="titulo">Quédate un <em class="firma">día más</em></h2>
+    <p class="entrada">Si vienes de otro estado, aprovecha el viaje. Van del más cercano al más lejano, con el tiempo aproximado para que elijas según los días que tengas.</p>
+  </div>
+  <div class="escenario" id="escenario">
+    <div class="escenario__fotos" id="escenario-fotos" aria-hidden="true">
+      <div class="escenario__foto es-activo"><img src="assets/zoomat.webp" alt="" style="object-position:50% 34%" loading="lazy"></div>
+      <div class="escenario__foto"><img src="assets/chiapa-de-corzo.webp" alt="" style="object-position:50% 82%" loading="lazy"></div>
+      <div class="escenario__foto"><img src="assets/canon-del-sumidero.webp" alt="" loading="lazy"></div>
+      <div class="escenario__foto"><img src="assets/san-cristobal.webp" alt="" loading="lazy"></div>
+      <div class="escenario__foto"><img src="assets/sima-cotorras.webp" alt="" loading="lazy"></div>
+      <div class="escenario__foto"><img src="assets/el-chiflon.webp" alt="" loading="lazy"></div>
+      <div class="escenario__foto"><img src="assets/palenque.webp" alt="" loading="lazy"></div>
+      <canvas class="escenario__aire" id="escenario-aire"></canvas>
+      <div class="escenario__velo"></div>
+    </div>
+    <div class="ancho escenario__reja">
+      <div class="fichas">
+        <article class="lugar es-activo" id="lugar-0" data-ambiente="hojas">
+          <div class="lugar__nombre"><p class="lugar__tiempo">A 15 min de Tuxtla, para medio día</p><h3>ZooMAT</h3></div>
+          <div class="lugar__detalle">
+            <p>Zoológico con fauna de Chiapas en plena selva, dentro de Tuxtla.</p>
+            <ul>
+              <li>Busca al <strong>jaguar</strong>, el <strong>quetzal</strong>, el <strong>tapir</strong> y la <strong>guacamaya roja</strong> por senderos bajo los árboles.</li>
+              <li>Calcula unas 3 horas, con calzado cómodo y agua.</li>
+              <li>Cierra los lunes: ve antes de la ceremonia o el martes.</li>
+            </ul>
+            <a class="enlace" data-destino="ZOOMAT, Tuxtla Gutiérrez, Chiapas" data-desde-tuxtla href="https://www.google.com/maps/search/?api=1&amp;query=ZOOMAT%2C%20Tuxtla%20Guti%C3%A9rrez%2C%20Chiapas" target="_blank" rel="noopener">Cómo llegar</a>
           </div>
-          <div class="pass__qr-box">
-            <div class="qr" id="qr" role="img" aria-label="Código QR de acceso"></div>
-            <div class="stamp-wrap" id="stamp" hidden><div class="stamp">CONFIRMADO</div></div>
+        </article>
+        <article class="lugar" id="lugar-1" data-ambiente="confeti">
+          <div class="lugar__nombre"><p class="lugar__tiempo">A 20 min de Tuxtla, para medio día</p><h3>Chiapa de Corzo</h3></div>
+          <div class="lugar__detalle">
+            <p>Pueblo Mágico junto al río, con la tradición de los Parachicos.</p>
+            <ul>
+              <li><strong>La Pila</strong>, la fuente colonial de ladrillo en la plaza principal.</li>
+              <li><strong>Ex convento de Santo Domingo</strong> y un paseo por el malecón.</li>
+              <li>Prueba la <strong>pepita con tasajo</strong> y el <strong>cochito</strong>.</li>
+            </ul>
+            <a class="enlace" data-destino="Chiapa de Corzo, Chiapas" data-desde-tuxtla href="https://www.google.com/maps/search/?api=1&amp;query=Chiapa%20de%20Corzo%2C%20Chiapas" target="_blank" rel="noopener">Cómo llegar</a>
           </div>
-          <div class="pass__wallets">
-            <a href="#confirmar" class="wallet--apple">Apple Wallet</a>
-            <a href="#confirmar" class="wallet--google">Google Wallet</a>
+        </article>
+        <article class="lugar" id="lugar-2" data-ambiente="aves">
+          <div class="lugar__nombre"><p class="lugar__tiempo">A 30 min de Tuxtla, para medio día</p><h3>Cañón del Sumidero</h3></div>
+          <div class="lugar__detalle">
+            <p>Paredes de más de mil metros sobre el río Grijalva.</p>
+            <ul>
+              <li><strong>Paseo en lancha</strong> desde el embarcadero de Chiapa de Corzo; dura unas 2 horas.</li>
+              <li><strong>Ruta de los miradores</strong> desde Tuxtla, para verlo desde arriba.</li>
+              <li>Busca el <strong>Árbol de Navidad</strong> y fauna como cocodrilos, aves y monos.</li>
+            </ul>
+            <a class="enlace" data-destino="Cañón del Sumidero, Chiapas" data-desde-tuxtla href="https://www.google.com/maps/search/?api=1&amp;query=Ca%C3%B1%C3%B3n%20del%20Sumidero%2C%20Chiapas" target="_blank" rel="noopener">Cómo llegar</a>
+          </div>
+        </article>
+        <article class="lugar" id="lugar-3" data-ambiente="luces">
+          <div class="lugar__nombre"><p class="lugar__tiempo">A 1 h de Tuxtla, para un día</p><h3>San Cristóbal de las Casas</h3></div>
+          <div class="lugar__detalle">
+            <p>Calles empedradas, artesanías, cafés y el clima de los Altos.</p>
+            <ul>
+              <li>Camina el <strong>andador Real de Guadalupe</strong> hasta el templo del Cerro de Guadalupe.</li>
+              <li><strong>Templo de Santo Domingo</strong> y su mercado de artesanías; la Catedral en el centro.</li>
+              <li><strong>El Arcotete</strong>, un arco natural de piedra entre el bosque, a las afueras de la ciudad.</li>
+              <li>El <strong>Museo del Ámbar</strong> y una visita a San Juan Chamula y Zinacantán.</li>
+            </ul>
+            <a class="enlace" data-destino="San Cristóbal de las Casas, Chiapas" data-desde-tuxtla href="https://www.google.com/maps/search/?api=1&amp;query=San%20Crist%C3%B3bal%20de%20las%20Casas%2C%20Chiapas" target="_blank" rel="noopener">Cómo llegar</a>
+          </div>
+        </article>
+        <article class="lugar" id="lugar-4" data-ambiente="aves">
+          <div class="lugar__nombre"><p class="lugar__tiempo">A 1 h 30 de Tuxtla, para medio día</p><h3>Sima de las Cotorras</h3></div>
+          <div class="lugar__detalle">
+            <p>Un hundimiento de 140 metros de profundidad con una selva en el fondo, en Ocozocoautla.</p>
+            <ul>
+              <li>Al <strong>amanecer</strong> salen volando cientos de cotorras en espiral. Llega antes de las 6:30.</li>
+              <li><strong>Pinturas rupestres</strong> en las paredes y descenso en <strong>rapel</strong> con guía.</li>
+              <li>Antes de ir, confirma el horario con el centro turístico.</li>
+            </ul>
+            <a class="enlace" data-destino="Sima de las Cotorras, Ocozocoautla, Chiapas" data-desde-tuxtla href="https://www.google.com/maps/search/?api=1&amp;query=Sima%20de%20las%20Cotorras%2C%20Ocozocoautla%2C%20Chiapas" target="_blank" rel="noopener">Cómo llegar</a>
+          </div>
+        </article>
+        <article class="lugar" id="lugar-5" data-ambiente="brisa">
+          <div class="lugar__nombre"><p class="lugar__tiempo">A 2 h 30 de Tuxtla, para un día</p><h3>Cascadas El Chiflón</h3></div>
+          <div class="lugar__detalle">
+            <p>Cascadas de agua turquesa cerca de Comitán.</p>
+            <ul>
+              <li>Sube por el sendero junto al río hasta el <strong>Velo de Novia</strong>, una caída de unos 120 metros.</li>
+              <li>Nada en las <strong>pozas turquesa</strong> o cruza en <strong>tirolesa</strong> frente a la cascada.</li>
+              <li>Lleva traje de baño; puedes combinarlo con <strong>Comitán</strong> o los <strong>Lagos de Montebello</strong>.</li>
+            </ul>
+            <a class="enlace" data-destino="Cascadas El Chiflón, Chiapas" data-desde-tuxtla href="https://www.google.com/maps/search/?api=1&amp;query=Cascadas%20El%20Chifl%C3%B3n%2C%20Chiapas" target="_blank" rel="noopener">Cómo llegar</a>
+          </div>
+        </article>
+        <article class="lugar" id="lugar-6" data-ambiente="luciernagas">
+          <div class="lugar__nombre"><p class="lugar__tiempo">Unas 8 h desde Tuxtla, con paradas</p><h3>Palenque</h3></div>
+          <div class="lugar__detalle">
+            <p>Zona arqueológica maya en plena selva.</p>
+            <ul>
+              <li>De camino paras en las cascadas de <strong>Agua Azul</strong> y <strong>Misol-Ha</strong>.</li>
+              <li>El <strong>Templo de las Inscripciones</strong>, la tumba de Pakal y El Palacio.</li>
+              <li>El <strong>museo de sitio</strong> a la entrada de la zona.</li>
+            </ul>
+            <a class="enlace" data-destino="Zona Arqueológica de Palenque, Chiapas" data-desde-tuxtla href="https://www.google.com/maps/search/?api=1&amp;query=Zona%20Arqueol%C3%B3gica%20de%20Palenque%2C%20Chiapas" target="_blank" rel="noopener">Cómo llegar</a>
           </div>
         </article>
       </div>
+      <button type="button" class="escenario__pausa" id="escenario-pausa" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pausa" d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/><path class="sigue" d="M8 5l11 7-11 7z"/></svg><span class="sr">Pausar el recorrido de fotos</span></button>
+      <ul class="mazo" id="mazo" aria-label="Lugares para visitar">
+        <li><button type="button" aria-controls="lugar-0" aria-pressed="true"><img src="assets/zoomat-mini.webp" alt="Escultura de jaguar a la entrada del ZooMAT" loading="lazy"><span class="mazo__nombre">ZooMAT</span><span class="mazo__tiempo">15 min</span><i class="mazo__avance" aria-hidden="true"></i></button></li>
+        <li><button type="button" aria-controls="lugar-1" aria-pressed="false"><img src="assets/chiapa-de-corzo-mini.webp" alt="La Pila, fuente colonial de ladrillo en la plaza de Chiapa de Corzo" loading="lazy"><span class="mazo__nombre">Chiapa de Corzo</span><span class="mazo__tiempo">20 min</span><i class="mazo__avance" aria-hidden="true"></i></button></li>
+        <li><button type="button" aria-controls="lugar-2" aria-pressed="false"><img src="assets/canon-del-sumidero-mini.webp" alt="El río Grijalva entre las paredes del Cañón del Sumidero" loading="lazy"><span class="mazo__nombre">Cañón del Sumidero</span><span class="mazo__tiempo">30 min</span><i class="mazo__avance" aria-hidden="true"></i></button></li>
+        <li><button type="button" aria-controls="lugar-3" aria-pressed="false"><img src="assets/san-cristobal-mini.webp" alt="Calle empedrada con faroles al atardecer en San Cristóbal de las Casas" loading="lazy"><span class="mazo__nombre">San Cristóbal de las Casas</span><span class="mazo__tiempo">1 h</span><i class="mazo__avance" aria-hidden="true"></i></button></li>
+        <li><button type="button" aria-controls="lugar-4" aria-pressed="false"><img src="assets/sima-cotorras-mini.webp" alt="Pared circular de piedra de la Sima de las Cotorras, con selva en el fondo" loading="lazy"><span class="mazo__nombre">Sima de las Cotorras</span><span class="mazo__tiempo">1 h 30</span><i class="mazo__avance" aria-hidden="true"></i></button></li>
+        <li><button type="button" aria-controls="lugar-5" aria-pressed="false"><img src="assets/el-chiflon-mini.webp" alt="Vista aérea de una cascada de El Chiflón cayendo a una poza turquesa entre la selva" loading="lazy"><span class="mazo__nombre">Cascadas El Chiflón</span><span class="mazo__tiempo">2 h 30</span><i class="mazo__avance" aria-hidden="true"></i></button></li>
+        <li><button type="button" aria-controls="lugar-6" aria-pressed="false"><img src="assets/palenque-mini.webp" alt="Templo de las Inscripciones en la zona arqueológica de Palenque" loading="lazy"><span class="mazo__nombre">Palenque</span><span class="mazo__tiempo">8 h con paradas</span><i class="mazo__avance" aria-hidden="true"></i></button></li>
+      </ul>
     </div>
   </div>
 </section>
 
-<!-- PROGRAMA -->
-<section class="program" aria-labelledby="programa-title">
-  <div class="wrap">
-    <div class="program__head rv">
-      <h2 id="programa-title" class="section-title">Así será<br><span class="gold">tu gran día</span></h2>
-      <p>Una ceremonia que abre con una entrada cultural chiapaneca, pensada para ti y para las familias que vienen de todo el país.</p>
+<!-- CULTURA -->
+<section id="cultura" class="cultura">
+  <div class="brocado" aria-hidden="true"></div>
+  <div class="ancho cultura__cabeza sube">
+    <div>
+      <h2 class="titulo">Porque la cultura también <span class="brillo">importa</span></h2>
+      <p class="entrada">Qué probar, qué escuchar y qué llevarte de Chiapas.</p>
     </div>
-    <ol class="program__grid">
-      <li class="step rv lift"><div class="step__n">01</div><div class="step__time">[HORA]</div><div class="step__title">Recepción</div><div class="step__text">Escanea tu pase en la entrada y toma tu lugar asignado.</div></li>
-      <li class="step rv lift"><div class="step__n">02</div><div class="step__time">[HORA]</div><div class="step__title">Entrada cultural</div><div class="step__text">Música y danza tradicional chiapaneca para abrir la ceremonia.</div></li>
-      <li class="step rv lift"><div class="step__n">03</div><div class="step__time">[HORA]</div><div class="step__title">Ceremonia protocolaria</div><div class="step__text">Honores, mensaje de las autoridades y palabras de la generación.</div></li>
-      <li class="step rv lift"><div class="step__n">04</div><div class="step__time">[HORA]</div><div class="step__title">Entrega de documentos</div><div class="step__text">Cada egresado pasa al frente a recibir sus documentos y cerrar esta etapa.</div></li>
-      <li class="step rv lift"><div class="step__n">05</div><div class="step__time">[HORA]</div><div class="step__title">Foto oficial</div><div class="step__text">Recuerdos con tu familia y con Garra.</div></li>
-    </ol>
+    <div class="flechas"><button type="button" id="cultura-atras" aria-label="Ver anteriores"><svg aria-hidden="true"><use href="#i-flecha"/></svg></button><button type="button" id="cultura-sigue" aria-label="Ver siguientes"><svg aria-hidden="true"><use href="#i-flecha"/></svg></button></div>
   </div>
+  <ul class="carril" id="carril" tabindex="0" aria-label="Cultura de Chiapas">
+    <li><div class="carril__foto"><img src="assets/cultura-gastronomia.webp" alt="Tamales de chipilín sobre hoja de plátano en un plato de barro" loading="lazy"></div><h3>Sabores de Chiapas</h3>
+      <p><strong>Tamales de chipilín</strong> en hoja de plátano y tamales de bola. <strong>Cochito horneado</strong>, el clásico de Tuxtla y Chiapa de Corzo. <strong>Pepita con tasajo</strong> y la <strong>sopa de pan</strong> de San Cristóbal.</p></li>
+    <li><div class="carril__foto"><img src="assets/cultura-bebidas.webp" alt="Bebida de cacao en una taza de barro, con granos y mazorcas de cacao" loading="lazy"></div><h3>Del cacao al café</h3>
+      <p><strong>Pozol</strong> blanco o de cacao, fresco y en jícara. <strong>Tascalate</strong> de maíz tostado, cacao y achiote. <strong>Café de altura</strong> de los Altos y la Sierra. Nuégados y cocadas para regalar.</p></li>
+    <li><div class="carril__foto"><img src="assets/cultura-parachico.webp" alt="Parachicos con máscara de madera, montera de ixtle y sarapes de colores" loading="lazy" style="object-position:36% 40%"></div><h3>Parachicos</h3>
+      <p>Bailan con máscara de madera, montera de ixtle y su <strong>chinchín</strong>. La <strong>Fiesta Grande de Enero</strong> de Chiapa de Corzo es Patrimonio Cultural Inmaterial de la Humanidad (UNESCO, 2010).</p></li>
+    <li><div class="carril__foto"><img src="assets/cultura-chiapanecas.webp" alt="Una chiapaneca con vestido bordado de flores baila con un parachico de sarape y montera" loading="lazy" style="object-position:62% 40%"></div><h3>Las chiapanecas</h3>
+      <p>El traje de <strong>chiapaneca</strong> es de tul negro, bordado a mano con flores de colores en Chiapa de Corzo. Se baila con marimba, y en <strong>Las Chiapanecas</strong> el público acompaña con las palmas.</p></li>
+    <li><div class="carril__foto"><img src="assets/cultura-marimba.webp" alt="Marimbistas con guayaberas bordadas junto a una marimba de madera" loading="lazy" style="object-position:40% 30%"></div><h3>La marimba</h3>
+      <p>En el <strong>Jardín de la Marimba</strong> de Tuxtla hay conciertos gratuitos por las tardes y noches, y la gente sale a bailar. <a class="enlace" data-destino="Jardín de la Marimba, Tuxtla Gutiérrez, Chiapas" href="https://www.google.com/maps/search/?api=1&amp;query=Jard%C3%ADn%20de%20la%20Marimba%2C%20Tuxtla" target="_blank" rel="noopener">Cómo llegar</a></p></li>
+    <li><div class="carril__foto"><img src="assets/cultura-artesanias.webp" alt="Collares de cuentas de ámbar en tonos amarillos, naranjas y rojizos" loading="lazy"></div><h3>Hecho a mano</h3>
+      <p><strong>Bordados de Zinacantán</strong> con flores de colores. <strong>Laca</strong> de Chiapa de Corzo. <strong>Ámbar</strong> de Simojovel. <strong>Barro</strong> de Amatenango del Valle.</p></li>
+    <li><div class="carril__foto"><img src="assets/cultura-pueblos.webp" alt="Autoridades tradicionales de los Altos de Chiapas con sombreros de listones" loading="lazy"></div><h3>Muchas lenguas, una tierra</h3>
+      <p>Tsotsil, tseltal, ch’ol, zoque y tojolabal, entre otras. En <strong>San Juan Chamula</strong> no se permiten fotos dentro del templo, y en todos lados se pide permiso antes de fotografiar a las personas.</p></li>
+  </ul>
 </section>
 
 <!-- FOTOS: cámara desechable de la clausura -->
-<section id="fotos" class="moments" aria-labelledby="fotos-title">
-  <div class="wrap">
-    <div class="moments__head rv">
-      <div class="eyebrow eyebrow--dark">CÁMARA DE LA CLAUSURA</div>
-      <h2 id="fotos-title" class="section-title">Tu clausura,<br><span class="gold">desde tu lente</span></h2>
-      <p class="lead">Durante la ceremonia, toma fotos desde aquí con tu celular. Como en una cámara desechable, nadie las ve en el momento: al terminar el evento se revela el álbum con las fotos de todos.</p>
+<section id="fotos" class="fotos" data-camara hidden>
+  <div class="ancho fotos__reja">
+    <div class="fotos__texto sube">
+      <h2 class="titulo">Tu clausura, <em class="firma">desde tu lente</em></h2>
+      <p class="entrada">Una cámara desechable para todos los invitados: 10 fotos por persona, desde el celular. Nadie las ve en el momento; el álbum se revela al terminar la ceremonia.</p>
+      <p class="fotos__abre" id="cam-aviso" hidden><svg aria-hidden="true"><use href="#i-camara"/></svg><span id="cam-aviso-texto"></span></p>
+      <div id="cam-form">
+        <label class="etiqueta" for="cam-name">Tu nombre</label>
+        <input class="campo" id="cam-name" type="text" autocomplete="name" maxlength="40" placeholder="Así firmarás tus fotos">
+        <button type="button" class="boton boton--oro boton--grande" id="cam-open"><svg aria-hidden="true"><use href="#i-camara"/></svg><span id="cam-open-text">Abrir cámara</span></button>
+        <p class="fotos__rollo"><strong id="roll-left">10</strong> fotos en tu rollo</p>
+      </div>
+      <input id="cam-fallback" class="sr" type="file" accept="image/*" capture="environment" tabindex="-1" aria-hidden="true">
+      <p class="fotos__estado" id="cam-status" role="status"></p>
+      <p class="fotos__nota">El equipo de SECIM revisa el álbum y retira lo que no corresponda. <a href="aviso-de-privacidad.html#fotos" target="_blank" rel="noopener">Aviso de privacidad</a>.</p>
     </div>
 
-    <div class="moments__grid">
-      <div class="cam-card rv">
-        <div class="cam-art" aria-hidden="true">
+    <div class="album" id="album-locked">
+      <div class="album__pila" aria-hidden="true">
+        <span class="polaroid"></span><span class="polaroid"></span><span class="polaroid"></span>
+        <div class="cam-art">
           <div class="cam-art__flash"></div>
           <div class="cam-art__finder"></div>
+          <div class="cam-art__brocado"></div>
           <div class="cam-art__lens"><div class="cam-art__glass"></div></div>
-          <div class="cam-art__label"><span>SECIM</span><span>CLAUSURA 2027</span></div>
-          <div class="cam-art__exp"><span id="roll-left-art">10</span> EXP</div>
-        </div>
-
-        <div class="cam-card__roll"><strong id="roll-left">10</strong> fotos en tu rollo</div>
-        <label class="field-label" for="cam-name">Tu nombre</label>
-        <input class="cam-card__field" id="cam-name" type="text" autocomplete="name" maxlength="40" placeholder="Así firmarás tus fotos">
-        <button type="button" class="cam-card__open lift" id="cam-open">
-          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
-          <span id="cam-open-text">Abrir cámara</span></button>
-        <input id="cam-fallback" class="sr" type="file" accept="image/*" capture="environment" tabindex="-1" aria-hidden="true">
-        <p class="cam-card__status" id="cam-status" role="status"></p>
-        <p class="cam-card__note">Tus fotos se comparten con los asistentes en el álbum de la clausura. El equipo de SECIM lo revisa y retira lo que no corresponda. <a href="aviso-de-privacidad.html#fotos" target="_blank" rel="noopener">Aviso de privacidad</a>.</p>
-      </div>
-
-      <div class="album rv">
-        <div class="album__locked" id="album-locked">
-          <div class="album__stack" aria-hidden="true"><span></span><span></span><span></span></div>
-          <h3 class="album__title">El álbum se revela al terminar la ceremonia</h3>
-          <div class="album__timer" id="album-timer" aria-live="off">
-            <div><strong data-rv="d">0</strong><span>DÍAS</span></div>
-            <div><strong data-rv="h">00</strong><span>HORAS</span></div>
-            <div><strong data-rv="m">00</strong><span>MIN</span></div>
-          </div>
-          <p class="album__count"><strong id="album-count">0</strong> fotos esperando revelarse</p>
-        </div>
-
-        <div class="album__open" id="album-open" hidden>
-          <div class="album__bar">
-            <h3 class="album__title">Álbum de la clausura</h3>
-            <span><strong id="album-total">0</strong> fotos de los invitados</span>
-          </div>
-          <ul class="album__grid" id="album-grid" aria-label="Fotos de los invitados"></ul>
-          <p class="album__empty" id="album-empty" hidden>Nadie tomó fotos con la cámara esta vez.</p>
+          <div class="cam-art__label"><span>SECIM</span><span>Clausura 2027</span></div>
+          <div class="cam-art__exp"><span id="roll-left-art">10</span> exp</div>
         </div>
       </div>
+      <p class="album__cuenta">El álbum se revela en <strong><span data-rv="d">0</span> días, <span data-rv="h">00</span> h <span data-rv="m">00</span> min</strong><span id="album-cuantas" hidden><br><span id="album-count">0</span> fotos esperando</span></p>
+    </div>
+
+    <div class="album album--abierto" id="album-open" hidden>
+      <div class="album__cabeza"><h3>Álbum de la clausura</h3><span><strong id="album-total">0</strong> fotos de los invitados</span></div>
+      <ul class="album__grid" id="album-grid" aria-label="Fotos de los invitados"></ul>
+      <p id="album-empty" hidden>Todavía no hay fotos en el álbum.</p>
     </div>
   </div>
 
@@ -296,442 +622,36 @@
   </dialog>
 </section>
 
-<!-- SEDE -->
-<section id="sede" class="venue">
-  <div class="wrap venue__inner">
-    <div class="venue__copy rv">
-      <div class="eyebrow">LA SEDE</div>
-      <h2>Salón Yaxchilán</h2>
-      <p class="lead">Centro de Convenciones Polyforum Chiapas · Calz. Andrés Serra Rojas y Libramiento Norte s/n, El Retiro, Tuxtla Gutiérrez, Chiapas.<br>Domingo 16 de mayo de 2027 · [Hora de inicio]</p>
-      <div class="venue__ctas">
-        <a href="#sede" class="btn btn--gold btn--md lift" data-destino="Centro de Convenciones Polyforum Chiapas, Tuxtla Gutiérrez, Chiapas" target="_blank" rel="noopener">
-          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Cómo llegar</a>
-        <div class="cal">
-          <button type="button" class="btn btn--ghost btn--md lift cal__toggle" id="cal-toggle" aria-expanded="false" aria-controls="cal-menu">
-            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Agregar al calendario</button>
-          <div class="cal__menu" id="cal-menu" hidden>
-            <a id="cal-google" href="#" target="_blank" rel="noopener">Google Calendar</a>
-            <a id="cal-ics" href="#" download="clausura-posgrados-secim-2027.ics">Apple / Outlook (.ics)</a>
-          </div>
-        </div>
-      </div>
-      <div class="slot venue__video">Video del recinto</div>
-    </div>
-    <div class="venue__map-col rv">
-      <iframe class="venue__map" title="Mapa del Centro de Convenciones Polyforum Chiapas" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen
-        src="https://www.google.com/maps?q=Centro%20de%20Convenciones%20Polyforum%20Chiapas%2C%20Tuxtla%20Guti%C3%A9rrez&amp;z=16&amp;output=embed"></iframe>
-    </div>
-  </div>
-</section>
-
-<!-- CHIAPAS -->
-<section id="chiapas" class="chiapas">
-  <div class="wrap">
-    <div class="chiapas__head rv">
-      <div class="eyebrow eyebrow--dark">YA QUE VIENES A CHIAPAS</div>
-      <h2 class="section-title">Quédate un día más</h2>
-      <p class="lead">Muchos de nuestros egresados vienen de otros estados. Aprovecha el viaje y conoce los lugares que hacen único a Chiapas.</p>
-    </div>
-
-    <!-- Cada panel abre su ficha (place-detail) con recomendaciones y «Cómo llegar». -->
-    <div class="panels rv" id="panels">
-      <div class="pnl pnl--sumidero" data-place="sumidero">
-        <img class="pnl__photo" src="assets/canon-del-sumidero.jpg" alt="El río Grijalva entre las paredes del Cañón del Sumidero" loading="lazy">
-        <div class="pnl__shade"></div>
-        <div class="pnl__text">
-          <div class="pnl__dist">A 30 MIN · APROX.</div>
-          <h3 class="pnl__name">Cañón del Sumidero</h3>
-          <div class="pnl__desc">Paredes de más de mil metros. Recórrelo en lancha desde Chiapa de Corzo o visita sus miradores.</div>
-          <span class="pnl__more" aria-hidden="true">Ver qué hacer <span class="pnl__chev">+</span></span>
-        </div>
-        <button type="button" class="pnl__btn" aria-expanded="false" aria-controls="det-sumidero"><span class="sr">Ver qué hacer en Cañón del Sumidero</span></button>
-      </div>
-      <section class="place-detail" id="det-sumidero" aria-label="Qué hacer en Cañón del Sumidero" hidden>
-        <div class="place-detail__head">
-          <div>
-            <div class="place-detail__dist">A 30 MIN · APROX. DESDE TUXTLA</div>
-            <h3 class="place-detail__title">Qué hacer en Cañón del Sumidero</h3>
-          </div>
-          <button type="button" class="place-detail__close" aria-label="Cerrar">×</button>
-        </div>
-        <div class="place-detail__body">
-          <ul>
-            <li><strong>Paseo en lancha</strong> por el río Grijalva desde el embarcadero de Chiapa de Corzo; dura unas 2 horas.</li>
-            <li><strong>Ruta de los miradores</strong> desde Tuxtla, para ver el cañón desde arriba.</li>
-            <li>Busca la formación del <strong>Árbol de Navidad</strong> y fauna como cocodrilos, aves y monos.</li>
-          </ul>
-          <a class="place-detail__go lift" data-destino="Cañón del Sumidero, Chiapas" href="https://www.google.com/maps/search/?api=1&amp;query=Ca%C3%B1%C3%B3n%20del%20Sumidero%2C%20Chiapas" target="_blank" rel="noopener">
-            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Cómo llegar</a>
-        </div>
-      </section>
-
-      <div class="pnl pnl--corzo" data-place="corzo">
-        <img class="pnl__photo" src="assets/chiapa-de-corzo.jpg" alt="La Pila, fuente colonial de ladrillo en la plaza de Chiapa de Corzo" loading="lazy">
-        <div class="pnl__shade"></div>
-        <div class="pnl__text">
-          <div class="pnl__dist">A 20 MIN · APROX.</div>
-          <h3 class="pnl__name">Chiapa de Corzo</h3>
-          <div class="pnl__desc">Pueblo Mágico con su fuente colonial, la tradición de los Parachicos y comida típica junto al río.</div>
-          <span class="pnl__more" aria-hidden="true">Ver qué hacer <span class="pnl__chev">+</span></span>
-        </div>
-        <button type="button" class="pnl__btn" aria-expanded="false" aria-controls="det-corzo"><span class="sr">Ver qué hacer en Chiapa de Corzo</span></button>
-      </div>
-      <section class="place-detail" id="det-corzo" aria-label="Qué hacer en Chiapa de Corzo" hidden>
-        <div class="place-detail__head">
-          <div>
-            <div class="place-detail__dist">A 20 MIN · APROX. DESDE TUXTLA</div>
-            <h3 class="place-detail__title">Qué hacer en Chiapa de Corzo</h3>
-          </div>
-          <button type="button" class="place-detail__close" aria-label="Cerrar">×</button>
-        </div>
-        <div class="place-detail__body">
-          <ul>
-            <li><strong>La Pila</strong>, la fuente colonial de ladrillo en la plaza principal.</li>
-            <li><strong>Ex convento de Santo Domingo</strong> y un paseo por el malecón junto al río.</li>
-            <li>Prueba la <strong>pepita con tasajo</strong> y el <strong>cochito</strong>; en enero, la Fiesta Grande de los Parachicos.</li>
-          </ul>
-          <a class="place-detail__go lift" data-destino="Chiapa de Corzo, Chiapas" href="https://www.google.com/maps/search/?api=1&amp;query=Chiapa%20de%20Corzo%2C%20Chiapas" target="_blank" rel="noopener">
-            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Cómo llegar</a>
-        </div>
-      </section>
-
-      <div class="pnl pnl--zoomat" data-place="zoomat">
-        <img class="pnl__photo pnl__photo--zoomat" src="assets/zoomat.jpg" alt="Escultura de jaguar a la entrada del ZooMAT" loading="lazy">
-        <div class="pnl__shade"></div>
-        <div class="pnl__text">
-          <div class="pnl__dist">EN TUXTLA · 15 MIN APROX.</div>
-          <h3 class="pnl__name">ZooMAT</h3>
-          <div class="pnl__desc">Zoológico con fauna de Chiapas en plena selva: jaguares, quetzales, tapires y guacamayas.</div>
-          <span class="pnl__more" aria-hidden="true">Ver qué hacer <span class="pnl__chev">+</span></span>
-        </div>
-        <button type="button" class="pnl__btn" aria-expanded="false" aria-controls="det-zoomat"><span class="sr">Ver qué hacer en ZooMAT</span></button>
-      </div>
-      <section class="place-detail" id="det-zoomat" aria-label="Qué hacer en ZooMAT" hidden>
-        <div class="place-detail__head">
-          <div>
-            <div class="place-detail__dist">EN TUXTLA · 15 MIN APROX. DEL CENTRO</div>
-            <h3 class="place-detail__title">Qué hacer en ZooMAT</h3>
-          </div>
-          <button type="button" class="place-detail__close" aria-label="Cerrar">×</button>
-        </div>
-        <div class="place-detail__body">
-          <ul>
-            <li>Recorre el <strong>Zoológico Regional Miguel Álvarez del Toro</strong>, con especies que viven en Chiapas.</li>
-            <li>Busca al <strong>jaguar</strong>, el <strong>quetzal</strong>, el <strong>tapir</strong> y la <strong>guacamaya roja</strong> por senderos bajo los árboles.</li>
-            <li>Calcula unas 3 horas, usa calzado cómodo y lleva agua. Cierra los lunes: si te quedas, ve antes de la ceremonia o el martes.</li>
-          </ul>
-          <a class="place-detail__go lift" data-destino="ZOOMAT, Tuxtla Gutiérrez, Chiapas" href="https://www.google.com/maps/search/?api=1&amp;query=ZOOMAT%2C%20Tuxtla%20Guti%C3%A9rrez%2C%20Chiapas" target="_blank" rel="noopener">
-            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Cómo llegar</a>
-        </div>
-      </section>
-    </div>
-
-    <div class="panels rv">
-      <div class="pnl pnl--sancris" data-place="sancris">
-        <img class="pnl__photo" src="assets/san-cristobal.jpg" alt="Calle empedrada con faroles al atardecer en San Cristóbal de las Casas" loading="lazy">
-        <div class="pnl__shade"></div>
-        <div class="pnl__text">
-          <div class="pnl__dist">A 1 HORA · APROX.</div>
-          <h3 class="pnl__name">San Cristóbal de las Casas</h3>
-          <div class="pnl__desc">Calles empedradas, artesanías, cafés y el clima de los Altos de Chiapas.</div>
-          <span class="pnl__more" aria-hidden="true">Ver qué hacer <span class="pnl__chev">+</span></span>
-        </div>
-        <button type="button" class="pnl__btn" aria-expanded="false" aria-controls="det-sancris"><span class="sr">Ver qué hacer en San Cristóbal de las Casas</span></button>
-      </div>
-      <section class="place-detail" id="det-sancris" aria-label="Qué hacer en San Cristóbal de las Casas" hidden>
-        <div class="place-detail__head">
-          <div>
-            <div class="place-detail__dist">A 1 HORA · APROX. DESDE TUXTLA</div>
-            <h3 class="place-detail__title">Qué hacer en San Cristóbal de las Casas</h3>
-          </div>
-          <button type="button" class="place-detail__close" aria-label="Cerrar">×</button>
-        </div>
-        <div class="place-detail__body">
-          <ul>
-            <li>Camina el <strong>andador Real de Guadalupe</strong> hasta el templo del Cerro de Guadalupe.</li>
-            <li><strong>Templo de Santo Domingo</strong> y su mercado de artesanías; la Catedral en el centro.</li>
-            <li>Café de los Altos, el <strong>Museo del Ámbar</strong> y una visita a San Juan Chamula y Zinacantán.</li>
-          </ul>
-          <a class="place-detail__go lift" data-destino="San Cristóbal de las Casas, Chiapas" href="https://www.google.com/maps/search/?api=1&amp;query=San%20Crist%C3%B3bal%20de%20las%20Casas%2C%20Chiapas" target="_blank" rel="noopener">
-            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Cómo llegar</a>
-        </div>
-      </section>
-
-      <div class="pnl pnl--chiflon" data-place="chiflon">
-        <img class="pnl__photo" src="assets/el-chiflon.jpg" alt="Vista aérea de una cascada de El Chiflón cayendo a una poza turquesa entre la selva" loading="lazy">
-        <div class="pnl__shade"></div>
-        <div class="pnl__text">
-          <div class="pnl__dist">A 2 H 30 MIN · APROX.</div>
-          <h3 class="pnl__name">Cascadas El Chiflón</h3>
-          <div class="pnl__desc">Cascadas de agua turquesa cerca de Comitán, con el impresionante Velo de Novia.</div>
-          <span class="pnl__more" aria-hidden="true">Ver qué hacer <span class="pnl__chev">+</span></span>
-        </div>
-        <button type="button" class="pnl__btn" aria-expanded="false" aria-controls="det-chiflon"><span class="sr">Ver qué hacer en Cascadas El Chiflón</span></button>
-      </div>
-      <section class="place-detail" id="det-chiflon" aria-label="Qué hacer en Cascadas El Chiflón" hidden>
-        <div class="place-detail__head">
-          <div>
-            <div class="place-detail__dist">A 2 H 30 MIN · APROX. DESDE TUXTLA</div>
-            <h3 class="place-detail__title">Qué hacer en Cascadas El Chiflón</h3>
-          </div>
-          <button type="button" class="place-detail__close" aria-label="Cerrar">×</button>
-        </div>
-        <div class="place-detail__body">
-          <ul>
-            <li>Sube por el sendero junto al río hasta el <strong>Velo de Novia</strong>, una caída de unos 120 metros.</li>
-            <li>Nada en las <strong>pozas turquesa</strong> de la parte baja y, si te animas, cruza en <strong>tirolesa</strong> frente a la cascada.</li>
-            <li>Lleva traje de baño y ropa de cambio; puedes combinarlo con <strong>Comitán</strong> o los <strong>Lagos de Montebello</strong>.</li>
-          </ul>
-          <a class="place-detail__go lift" data-destino="Cascadas El Chiflón, Chiapas" href="https://www.google.com/maps/search/?api=1&amp;query=Cascadas%20El%20Chifl%C3%B3n%2C%20Chiapas" target="_blank" rel="noopener">
-            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Cómo llegar</a>
-        </div>
-      </section>
-
-      <div class="pnl pnl--palenque" data-place="palenque">
-        <img class="pnl__photo" src="assets/palenque.jpg" alt="Templo de las Inscripciones en la zona arqueológica de Palenque" loading="lazy">
-        <div class="pnl__shade"></div>
-        <div class="pnl__text">
-          <div class="pnl__dist">A 5 O 6 HORAS · APROX.</div>
-          <h3 class="pnl__name">Palenque</h3>
-          <div class="pnl__desc">Zona arqueológica maya en plena selva, cerca de las cascadas de Agua Azul y Misol-Ha.</div>
-          <span class="pnl__more" aria-hidden="true">Ver qué hacer <span class="pnl__chev">+</span></span>
-        </div>
-        <button type="button" class="pnl__btn" aria-expanded="false" aria-controls="det-palenque"><span class="sr">Ver qué hacer en Palenque</span></button>
-      </div>
-      <section class="place-detail" id="det-palenque" aria-label="Qué hacer en Palenque" hidden>
-        <div class="place-detail__head">
-          <div>
-            <div class="place-detail__dist">A 5 O 6 HORAS · APROX. DESDE TUXTLA</div>
-            <h3 class="place-detail__title">Qué hacer en Palenque</h3>
-          </div>
-          <button type="button" class="place-detail__close" aria-label="Cerrar">×</button>
-        </div>
-        <div class="place-detail__body">
-          <ul>
-            <li><strong>Zona arqueológica</strong>: el Templo de las Inscripciones, la tumba de Pakal y El Palacio.</li>
-            <li>El <strong>museo de sitio</strong> a la entrada de la zona.</li>
-            <li>Cascadas de <strong>Misol-Ha</strong> y <strong>Agua Azul</strong> de camino. Mejor dedícale un fin de semana.</li>
-          </ul>
-          <a class="place-detail__go lift" data-destino="Zona Arqueológica de Palenque, Chiapas" href="https://www.google.com/maps/search/?api=1&amp;query=Zona%20Arqueol%C3%B3gica%20de%20Palenque%2C%20Chiapas" target="_blank" rel="noopener">
-            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Cómo llegar</a>
-        </div>
-      </section>
-    </div>
-    <p class="chiapas__note">Haz clic en un lugar para ver qué hacer y cómo llegar. Tiempos aproximados desde Tuxtla Gutiérrez.</p>
-  </div>
-</section>
-
-<!-- CULTURA -->
-<section id="cultura" class="culture" aria-labelledby="cultura-title">
-  <div class="wrap">
-    <div class="culture__head rv">
-      <p class="culture__script">Porque la</p>
-      <h2 id="cultura-title" class="section-title">Cultura también <span class="gold">importa</span></h2>
-      <p class="lead">Chiapas también se vive en la mesa, en la música y en sus tradiciones. Esto es lo que no te puedes perder durante tu visita.</p>
-    </div>
-    <div class="panels rv">
-      <div class="pnl pnl--food" data-place="gastronomia">
-        <img class="pnl__photo" src="assets/cultura-gastronomia.jpg" alt="Tamales de chipilín sobre hoja de plátano en un plato de barro" loading="lazy">
-        <div class="pnl__shade"></div>
-        <div class="pnl__text">
-          <div class="pnl__dist">GASTRONOMÍA</div>
-          <h3 class="pnl__name">Sabores de Chiapas</h3>
-          <div class="pnl__desc">Cocina de maíz, hierbas y recetas que pasan de generación en generación.</div>
-          <span class="pnl__more" aria-hidden="true">Ver más <span class="pnl__chev">+</span></span>
-        </div>
-        <button type="button" class="pnl__btn" aria-expanded="false" aria-controls="det-gastronomia"><span class="sr">Ver más sobre Sabores de Chiapas</span></button>
-      </div>
-      <section class="place-detail" id="det-gastronomia" aria-label="Qué probar en Chiapas" hidden>
-        <div class="place-detail__head">
-          <div>
-            <div class="place-detail__dist">GASTRONOMÍA</div>
-            <h3 class="place-detail__title">Qué probar en Chiapas</h3>
-          </div>
-          <button type="button" class="place-detail__close" aria-label="Cerrar">×</button>
-        </div>
-        <div class="place-detail__body">
-          <ul>
-            <li><strong>Tamales de chipilín</strong>: masa con hojas de chipilín, envuelta en hoja de plátano. También prueba los <strong>tamales de bola</strong>.</li>
-            <li><strong>Cochito horneado</strong>: cerdo adobado al horno, el clásico de Tuxtla y Chiapa de Corzo.</li>
-            <li><strong>Pepita con tasajo</strong>, platillo de fiesta de Chiapa de Corzo, y la <strong>sopa de pan</strong> de San Cristóbal.</li>
-            <li>Los mercados y fondas del centro de Tuxtla son un buen lugar para probarlos.</li>
-          </ul>
-        </div>
-      </section>
-
-      <div class="pnl pnl--drink" data-place="bebidas">
-        <img class="pnl__photo" src="assets/cultura-bebidas.jpg" alt="Bebida de cacao en una taza de barro, con granos y mazorcas de cacao" loading="lazy">
-        <div class="pnl__shade"></div>
-        <div class="pnl__text">
-          <div class="pnl__dist">BEBIDAS Y DULCES</div>
-          <h3 class="pnl__name">Del cacao al café</h3>
-          <div class="pnl__desc">Bebidas de origen prehispánico y dulces tradicionales para llevar de regreso.</div>
-          <span class="pnl__more" aria-hidden="true">Ver más <span class="pnl__chev">+</span></span>
-        </div>
-        <button type="button" class="pnl__btn" aria-expanded="false" aria-controls="det-bebidas"><span class="sr">Ver más sobre Del cacao al café</span></button>
-      </div>
-      <section class="place-detail" id="det-bebidas" aria-label="Qué tomar y llevar" hidden>
-        <div class="place-detail__head">
-          <div>
-            <div class="place-detail__dist">BEBIDAS Y DULCES</div>
-            <h3 class="place-detail__title">Qué tomar y llevar</h3>
-          </div>
-          <button type="button" class="place-detail__close" aria-label="Cerrar">×</button>
-        </div>
-        <div class="place-detail__body">
-          <ul>
-            <li><strong>Pozol</strong> blanco o de cacao: bebida de maíz que se toma fresca, en jícara.</li>
-            <li><strong>Tascalate</strong>, de maíz tostado, cacao y achiote.</li>
-            <li><strong>Café de altura</strong> de los Altos y la Sierra de Chiapas.</li>
-            <li>Dulces de <strong>Chiapa de Corzo</strong>, como nuégados y cocadas, para regalar.</li>
-          </ul>
-        </div>
-      </section>
-
-      <div class="pnl pnl--dance" data-place="danza">
-        <img class="pnl__photo" src="assets/cultura-parachico.jpg" alt="Parachicos con máscara de madera, montera de ixtle y sarapes de colores" loading="lazy">
-        <div class="pnl__shade"></div>
-        <div class="pnl__text">
-          <div class="pnl__dist">DANZA</div>
-          <h3 class="pnl__name">Parachicos</h3>
-          <div class="pnl__desc">La danza más emblemática de Chiapa de Corzo, Patrimonio Cultural Inmaterial de la Humanidad.</div>
-          <span class="pnl__more" aria-hidden="true">Ver más <span class="pnl__chev">+</span></span>
-        </div>
-        <button type="button" class="pnl__btn" aria-expanded="false" aria-controls="det-danza"><span class="sr">Ver más sobre Parachicos</span></button>
-      </div>
-      <section class="place-detail" id="det-danza" aria-label="Danza y tradición" hidden>
-        <div class="place-detail__head">
-          <div>
-            <div class="place-detail__dist">DANZA</div>
-            <h3 class="place-detail__title">Danza y tradición</h3>
-          </div>
-          <button type="button" class="place-detail__close" aria-label="Cerrar">×</button>
-        </div>
-        <div class="place-detail__body">
-          <ul>
-            <li>Los <strong>Parachicos</strong> bailan con máscara de madera, montera de ixtle y su <strong>chinchín</strong> (sonaja).</li>
-            <li>La <strong>Fiesta Grande de Enero</strong> de Chiapa de Corzo es Patrimonio Cultural Inmaterial de la Humanidad (UNESCO, 2010).</li>
-            <li><strong>Las Chiapanecas</strong> lucen el traje de tul bordado con flores de colores.</li>
-          </ul>
-        </div>
-      </section>
-    </div>
-    <div class="panels rv">
-      <div class="pnl pnl--music" data-place="marimba">
-        <img class="pnl__photo" src="assets/cultura-marimba.jpg" alt="Marimbistas con guayaberas bordadas junto a una marimba de madera" loading="lazy">
-        <div class="pnl__shade"></div>
-        <div class="pnl__text">
-          <div class="pnl__dist">MÚSICA</div>
-          <h3 class="pnl__name">La marimba</h3>
-          <div class="pnl__desc">El alma musical de Chiapas, hecha de teclas de madera.</div>
-          <span class="pnl__more" aria-hidden="true">Ver más <span class="pnl__chev">+</span></span>
-        </div>
-        <button type="button" class="pnl__btn" aria-expanded="false" aria-controls="det-marimba"><span class="sr">Ver más sobre La marimba</span></button>
-      </div>
-      <section class="place-detail" id="det-marimba" aria-label="Escucha la marimba" hidden>
-        <div class="place-detail__head">
-          <div>
-            <div class="place-detail__dist">MÚSICA</div>
-            <h3 class="place-detail__title">Escucha la marimba</h3>
-          </div>
-          <button type="button" class="place-detail__close" aria-label="Cerrar">×</button>
-        </div>
-        <div class="place-detail__body">
-          <ul>
-            <li>La <strong>marimba</strong> es el instrumento que identifica a Chiapas en todo México.</li>
-            <li>En el <strong>Jardín de la Marimba</strong> de Tuxtla hay conciertos gratuitos por las tardes y noches, y la gente sale a bailar.</li>
-            <li>Escucha sones tradicionales como <strong>«Las Chiapanecas»</strong>.</li>
-          </ul>
-          <a class="place-detail__go lift" data-destino="Jardín de la Marimba, Tuxtla Gutiérrez, Chiapas" href="https://www.google.com/maps/search/?api=1&amp;query=Jardín%20de%20la%20Marimba,%20Tuxtla%20Gutiérrez,%20Chiapas" target="_blank" rel="noopener">
-            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Cómo llegar</a>
-        </div>
-      </section>
-
-      <div class="pnl pnl--craft" data-place="artesanias">
-        <img class="pnl__photo" src="assets/cultura-artesanias.jpg" alt="Collares de cuentas de ámbar en tonos amarillos, naranjas y rojizos" loading="lazy">
-        <div class="pnl__shade"></div>
-        <div class="pnl__text">
-          <div class="pnl__dist">ARTESANÍAS Y TEXTILES</div>
-          <h3 class="pnl__name">Hecho a mano</h3>
-          <div class="pnl__desc">Bordados, laca, ámbar y barro: cada pieza cuenta la historia de su pueblo.</div>
-          <span class="pnl__more" aria-hidden="true">Ver más <span class="pnl__chev">+</span></span>
-        </div>
-        <button type="button" class="pnl__btn" aria-expanded="false" aria-controls="det-artesanias"><span class="sr">Ver más sobre Hecho a mano</span></button>
-      </div>
-      <section class="place-detail" id="det-artesanias" aria-label="Artesanías para llevar" hidden>
-        <div class="place-detail__head">
-          <div>
-            <div class="place-detail__dist">ARTESANÍAS Y TEXTILES</div>
-            <h3 class="place-detail__title">Artesanías para llevar</h3>
-          </div>
-          <button type="button" class="place-detail__close" aria-label="Cerrar">×</button>
-        </div>
-        <div class="place-detail__body">
-          <ul>
-            <li><strong>Bordados de Zinacantán</strong>, con flores de colores, y textiles de los Altos.</li>
-            <li><strong>Laca de Chiapa de Corzo</strong>: jícaras y baúles pintados a mano.</li>
-            <li><strong>Ámbar de Simojovel</strong>; conócelo en el Museo del Ámbar de San Cristóbal.</li>
-            <li><strong>Barro de Amatenango del Valle</strong> y el mercado de artesanías de Santo Domingo.</li>
-          </ul>
-        </div>
-      </section>
-
-      <div class="pnl pnl--roots" data-place="pueblos">
-        <img class="pnl__photo" src="assets/cultura-pueblos.jpg" alt="Autoridades tradicionales de los Altos de Chiapas con sombreros de listones" loading="lazy">
-        <div class="pnl__shade"></div>
-        <div class="pnl__text">
-          <div class="pnl__dist">PUEBLOS ORIGINARIOS</div>
-          <h3 class="pnl__name">Muchas lenguas, una tierra</h3>
-          <div class="pnl__desc">Tsotsiles, tseltales, choles, zoques y tojolabales mantienen vivas su lengua y sus fiestas.</div>
-          <span class="pnl__more" aria-hidden="true">Ver más <span class="pnl__chev">+</span></span>
-        </div>
-        <button type="button" class="pnl__btn" aria-expanded="false" aria-controls="det-pueblos"><span class="sr">Ver más sobre Muchas lenguas, una tierra</span></button>
-      </div>
-      <section class="place-detail" id="det-pueblos" aria-label="Pueblos originarios" hidden>
-        <div class="place-detail__head">
-          <div>
-            <div class="place-detail__dist">PUEBLOS ORIGINARIOS</div>
-            <h3 class="place-detail__title">Pueblos originarios</h3>
-          </div>
-          <button type="button" class="place-detail__close" aria-label="Cerrar">×</button>
-        </div>
-        <div class="place-detail__body">
-          <ul>
-            <li>Chiapas es uno de los estados con más lenguas indígenas: <strong>tsotsil, tseltal, ch’ol, zoque</strong> y <strong>tojolabal</strong>, entre otras.</li>
-            <li>En <strong>San Juan Chamula</strong> visita su templo; dentro no se permite tomar fotos.</li>
-            <li>En <strong>Zinacantán</strong> conoce sus invernaderos de flores y sus telares.</li>
-            <li>Pide permiso antes de fotografiar a las personas.</li>
-          </ul>
-        </div>
-      </section>
-    </div>
-    <p class="culture__note">Haz clic en cada tarjeta para ver más.</p>
-  </div>
-</section>
-
 <!-- DUDAS -->
-<section id="dudas" class="faq">
-  <div class="wrap faq__inner">
-    <div class="faq__art rv">
-      <div class="faq__halo" aria-hidden="true"></div>
-      <img src="assets/garra-frente.png" alt="Garra, la mascota de SECIM">
-    </div>
-    <div class="faq__body">
-      <h2 class="rv">Garra resuelve<br><span class="gold">tus dudas</span></h2>
-      <div class="faq__list" id="faq-list"></div>
+<section id="dudas" class="dudas">
+  <div class="ancho dudas__reja">
+    <div class="dudas__garra"><div class="garra" id="garra-dudas" data-pose="saluda" role="img" aria-label="Garra, con toga y birrete, saluda y responde tus dudas"><div class="garra__pose garra__pose--saluda"><img class="garra__brazo" src="assets/garra/brazo.webp" alt="" width="672" height="1164" loading="lazy"><img src="assets/garra/cuerpo.webp" alt="" width="672" height="1164" loading="lazy"><img class="garra__risa" src="assets/garra/risa.webp" alt="" width="672" height="1164" loading="lazy"></div><div class="garra__pose garra__pose--explica"><img src="assets/garra/explica.webp" alt="" width="672" height="1164" loading="lazy"></div></div></div>
+    <div class="dudas__lista">
+      <h2 class="titulo sube">Garra resuelve <em class="firma">tus dudas</em></h2>
+      <details name="dudas" open><summary>¿Cuántas personas pueden acompañarme?</summary><p>Hasta 3, así que serán 4 personas contigo. Escribe el nombre de cada una para que aparezca en la lista de acceso.</p><p><a class="dudas__ws" data-ws="quiero llevar más de 3 acompañantes. ¿Qué puedo hacer?" href="tel:+529612725497"><svg aria-hidden="true"><use href="#i-ws"/></svg>Necesito más lugares</a></p></details>
+      <details name="dudas"><summary>¿Hay lugares accesibles?</summary><p>Sí. Al registrarte puedes pedirlo para ti o para cualquiera de tus acompañantes: sin escalones, cerca de la entrada o con espacio para silla de ruedas. El equipo les ayudará a llegar a su lugar.</p><p><a class="dudas__ws" data-ws="tengo una duda sobre los lugares accesibles: " href="tel:+529612725497"><svg aria-hidden="true"><use href="#i-ws"/></svg>Preguntar por un lugar accesible</a></p></details>
+      <details name="dudas"><summary>¿Qué necesito para entrar?</summary><p>Tu pase con código QR. Guárdalo en tu celular y muéstralo en la entrada. Es el mismo para ti y para tus acompañantes.</p><p><a class="dudas__ws" data-ws="tengo una duda sobre mi pase de acceso: " href="tel:+529612725497"><svg aria-hidden="true"><use href="#i-ws"/></svg>Tengo una duda con mi pase</a></p></details>
+      <details name="dudas"><summary>¿Hasta cuándo puedo confirmar?</summary><p id="faq-limite">La fecha límite se publicará en esta página. El cupo es limitado, así que conviene registrarte pronto.</p><p><a class="dudas__ws" data-ws="¿hasta cuándo puedo confirmar mi asistencia?" href="tel:+529612725497"><svg aria-hidden="true"><use href="#i-ws"/></svg>Preguntar por la fecha límite</a></p></details>
+      <details name="dudas"><summary>Me equivoqué en mis datos, ¿qué hago?</summary><p>Contacta directamente a SECIM. Cada matrícula genera su pase una sola vez y el equipo hace los cambios por ti.</p><p><a class="dudas__ws" data-ws="me equivoqué en mis datos y necesito corregirlos: " href="tel:+529612725497"><svg aria-hidden="true"><use href="#i-ws"/></svg>Corregir mis datos</a></p></details>
+      <p class="dudas__otra">¿Tienes otra pregunta? <a data-ws="tengo una duda: " href="tel:+529612725497">Escríbele a SECIM</a> o llama al <a href="tel:+529612725497">961 272 5497</a>.</p>
     </div>
   </div>
 </section>
 </main>
 
-<!-- FOOTER -->
-<footer class="footer">
-  <div class="wrap footer__inner">
-    <img class="footer__lema" src="assets/lema.png" alt="Transforma tu futuro y deja huella">
-    <div class="footer__info">Universidad SECIM · Sistema Educativo de Ciencias Médicas A.C.<br>Tuxtla Gutiérrez, Chiapas · Tel. 961 272 5497</div>
-    <div class="footer__credit">Plataforma desarrollada por <a href="https://lealit.com">Lealit</a></div>
+<footer class="pie">
+  <div class="brocado" aria-hidden="true"></div>
+  <div class="ancho pie__reja">
+    <img class="pie__lema" src="assets/lema.png" alt="Transforma tu futuro y deja huella" width="1400" height="139" loading="lazy">
+    <p>Universidad SECIM · Sistema Educativo de Ciencias Médicas A.C.<br>Tuxtla Gutiérrez, Chiapas · <a href="tel:+529612725497">961 272 5497</a><br><a data-dato="redes" href="#" target="_blank" rel="noopener" hidden></a></p>
+    <p><a href="aviso-de-privacidad.html">Aviso de privacidad</a><br>Plataforma desarrollada por <a href="https://lealit.com">Lealit</a></p>
+    <p class="pie__fotos">Fotos, recortadas y con ajuste de color: <a href="https://commons.wikimedia.org/wiki/File:Sima_de_las_Cotorras_-_panoramio.jpg">Sima de las Cotorras</a>, de panza.rayada (<a href="https://creativecommons.org/licenses/by-sa/3.0/deed.es">CC BY-SA 3.0</a>), y <a href="https://commons.wikimedia.org/wiki/File:Los_Parachicos_Y_Las_Chiapanecas.jpg">Las chiapanecas</a>, de Erick Daniel Ramos (<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es">CC BY-SA 4.0</a>).</p>
   </div>
 </footer>
+
+<div class="abajo" id="abajo" inert>
+  <div><strong>16 de mayo</strong><span>Centro de Convenciones</span></div>
+  <a href="#confirmar" class="boton boton--oro" data-cta>Confirmar</a>
 </div>
 </body>
 </html>
