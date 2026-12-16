@@ -30,7 +30,7 @@ window.SECIM = {
   },
 
   // Cámara desechable y álbum de los invitados (complemento). false = no aparece en la página.
-  camara: false,
+  camara: true,
 
   // Supabase: Project URL y clave pública (anon / publishable). NUNCA la service_role.
   supabaseUrl: 'https://gnbxsbhtgcshhcpmmrts.supabase.co',
