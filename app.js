@@ -30,9 +30,9 @@
   // Egresados de ejemplo para el modo de prueba (con base de datos se usa la tabla egresados).
   // Karla ya está registrada desde otro equipo, para ver ese caso.
   const EJEMPLOS = [
-    { mat: 'SEC-2025-0142', name: 'Ana Gómez Ruiz', prog: 'Maestría en Administración de los Servicios de Enfermería' },
-    { mat: 'SEC-2025-0217', name: 'Luis Pérez Morales', prog: 'Doctorado en Alta Dirección de los Servicios de Enfermería' },
-    { mat: 'SEC-2025-0309', name: 'Karla Díaz Torres', prog: 'Especialidad en Fisiopatología del Pie Diabético', personas: 3 }
+    { mat: 'RENAPS-0142', name: 'Ana Gómez Ruiz', prog: 'Maestría en Administración de los Servicios de Enfermería' },
+    { mat: 'RENAPS-0217', name: 'Luis Pérez Morales', prog: 'Doctorado en Alta Dirección de los Servicios de Enfermería' },
+    { mat: 'RENAPS-0309', name: 'Karla Díaz Torres', prog: 'Especialidad en Fisiopatología del Pie Diabético', personas: 3 }
   ];
 
   // ---------- Datos que se llenan en config.js ----------
@@ -201,7 +201,7 @@
     cupo: 0, ocupados: 0 // lugares ocupados por los demás; cupo 0 = todavía no se sabe
   };
   if (C.prueba) {
-    Object.assign(state, { cupo: 200, ocupados: 128 });
+    Object.assign(state, { cupo: 400, ocupados: 128 });
     $('prueba').hidden = false;
     const ayuda = $('busca-prueba');
     ayuda.hidden = false;
@@ -493,7 +493,8 @@
     searchSeq++;
     if (state.person || state.searched) { state.person = null; state.searched = false; render(); }
     if (limpia(q).length < 4) return;
-    searchTimer = setTimeout(() => buscar(q), sb ? 450 : 120);
+    // Hay matrículas de 3 dígitos que son el principio de otras de 4: si va corta, espera a que termine de escribir
+    searchTimer = setTimeout(() => buscar(q), limpia(q).length < LARGO ? 1500 : sb ? 450 : 120);
   });
   let llenando = ''; // matrícula que se está llenando: si regresa al paso 1 no pierde lo que escribió
   const seguir = () => {

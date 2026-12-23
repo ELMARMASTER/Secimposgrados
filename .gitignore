@@ -1,2 +1,7 @@
 .claude/
 
+
+# Listas de egresados y otros datos personales: nunca van al repositorio
+datos-privados/
+*.xlsx
+*.csv

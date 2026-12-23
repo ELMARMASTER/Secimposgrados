@@ -81,7 +81,7 @@ En `localhost` la página usa datos de ejemplo y no guarda nada en la base. Para
 | `?camara` | Muestra la cámara y la abre, aunque esté apagada en `config.js` o todavía no sea el día. |
 | `?revelar` | Muestra el álbum ya revelado. |
 
-Matrículas de ejemplo: `SEC-2025-0142` (Ana), `SEC-2025-0217` (Luis) y `SEC-2025-0309` (Karla, que ya está registrada). «Empezar de cero» borra lo que hayas probado.
+Matrículas de ejemplo: `RENAPS-0142` (Ana), `RENAPS-0217` (Luis) y `RENAPS-0309` (Karla, que ya está registrada). «Empezar de cero» borra lo que hayas probado.
 
 ## Créditos de las fotos
 

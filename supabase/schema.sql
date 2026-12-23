@@ -18,7 +18,7 @@ create extension if not exists unaccent with schema extensions;
 -- ---------- Ajustes del evento (una sola fila) ----------
 create table if not exists public.ajustes (
   id          int primary key default 1 check (id = 1),
-  cupo        int not null default 200,           -- lugares en el recinto
+  cupo        int not null default 400,           -- lugares en el recinto
   revelar_en  timestamptz not null default '2027-05-16 13:00:00-06'  -- cuándo se abre el álbum
 );
 -- Horario y tope de la cámara: fuera de este horario o con el tope lleno no se aceptan fotos
@@ -31,7 +31,8 @@ insert into public.ajustes (id) values (1) on conflict (id) do nothing;
 
 -- ---------- Egresados ----------
 -- Carga la lista real en Table Editor > egresados > Insert > Import data from CSV
--- (columnas: matricula, nombre, programa). Borra después los 3 de ejemplo.
+-- (columnas: matricula, nombre, programa; el nombre propio va primero, porque la página saluda con él).
+-- La lista tiene datos personales: nunca va en este archivo ni en el repositorio.
 create table if not exists public.egresados (
   matricula  text primary key,
   nombre     text not null,
@@ -40,11 +41,6 @@ create table if not exists public.egresados (
 -- Se quitó el código de invitación de una versión anterior
 alter table public.egresados drop column if exists codigo;
 drop function if exists public.nuevo_codigo();
-insert into public.egresados (matricula, nombre, programa) values
-  ('SEC-2025-0142', 'Ana Gómez Ruiz',     'Maestría en Administración de los Servicios de Enfermería'),
-  ('SEC-2025-0217', 'Luis Pérez Morales', 'Doctorado en Alta Dirección de los Servicios de Enfermería'),
-  ('SEC-2025-0309', 'Karla Díaz Torres',  'Especialidad en Fisiopatología del Pie Diabético')
-on conflict (matricula) do nothing;
 
 -- ---------- Confirmaciones (una por egresado) ----------
 -- Para corregir a alguien: Table Editor > confirmaciones > edita su fila.

@@ -6,7 +6,7 @@ window.SECIM = {
   horaRegistro: '',                   // hora de llegada, ej. '9:00 h'
   horaInicio: '',                     // inicio del evento, ej. '10:00 h'
   fechaLimite: '',                    // último día para confirmar, ej. '2027-04-30'. Al pasar, el registro se cierra solo.
-  matriculaEjemplo: 'SEC-2025-0000',  // formato que se muestra en el campo de la matrícula
+  matriculaEjemplo: 'RENAPS-0000',    // formato que se muestra en el campo de la matrícula
 
   // Contacto. WhatsApp con lada de país y sin espacios (es el que aparece en secim.edu.mx). Vacío = se ofrece llamar.
   whatsapp: '529612725497',
