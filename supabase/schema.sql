@@ -5,7 +5,7 @@
 --
 -- La página solo usa la clave pública (anon / publishable). Con ella:
 --   · NO puede leer la lista de egresados ni las confirmaciones.
---   · Solo busca un egresado a la vez, por su matrícula completa, y lo registra por medio de funciones.
+--   · Solo busca un egresado a la vez, por su matrícula completa y su primer apellido, y lo registra por medio de funciones.
 --   · Cada matrícula se registra una sola vez. Los cambios los hace SECIM desde el panel.
 --   · Lealit pide los pases con un secreto aparte; sin él, la clave pública no los entrega.
 --   · Sube fotos solo en el horario de la cámara y hasta un tope;
@@ -31,13 +31,16 @@ insert into public.ajustes (id) values (1) on conflict (id) do nothing;
 
 -- ---------- Egresados ----------
 -- Carga la lista real en Table Editor > egresados > Insert > Import data from CSV
--- (columnas: matricula, nombre, programa; el nombre propio va primero, porque la página saluda con él).
+-- (columnas: matricula, nombre, programa, apellido; el nombre propio va primero, porque la página saluda con él).
+-- apellido = primer apellido. Sin él, esa persona no puede buscarse ni registrarse.
 -- La lista tiene datos personales: nunca va en este archivo ni en el repositorio.
 create table if not exists public.egresados (
   matricula  text primary key,
   nombre     text not null,
   programa   text not null
 );
+-- Segundo dato para buscarse y registrarse: el primer apellido
+alter table public.egresados add column if not exists apellido text;
 -- Se quitó el código de invitación de una versión anterior
 alter table public.egresados drop column if exists codigo;
 drop function if exists public.nuevo_codigo();
@@ -107,11 +110,12 @@ create policy fotos_ver_revelado on public.fotos for select to anon, authenticat
 
 -- ---------- Funciones que usa la página ----------
 
--- Versiones anteriores (con código de invitación y sin consentimiento)
+-- Versiones anteriores (con código de invitación, sin consentimiento o sin apellido)
 drop function if exists public.buscar_egresado(text, text);
 drop function if exists public.confirmar_asistencia(text, text, boolean, jsonb, boolean);
 drop function if exists public.confirmar_asistencia(text, boolean, jsonb);
-drop function if exists public.buscar_egresado(text); -- buscaba también por nombre
+drop function if exists public.confirmar_asistencia(text, boolean, jsonb, boolean);
+drop function if exists public.buscar_egresado(text);
 
 -- Compara matrículas sin guiones, espacios ni mayúsculas
 create or replace function public.matricula_limpia(m text)
@@ -119,15 +123,27 @@ returns text language sql immutable set search_path = public as $$
   select upper(regexp_replace(coalesce(m, ''), '[^A-Za-z0-9]', '', 'g'));
 $$;
 
--- Busca un egresado por su matrícula completa. personas = lugares que ya registró (0 = todavía no se registra).
--- No devuelve los nombres de los acompañantes: quien consulta solo sabe la matrícula.
-create function public.buscar_egresado(q text)
+-- El apellido escrito es el suyo: sin acentos ni mayúsculas, y también si escribe los dos apellidos
+create or replace function public.apellido_llano(a text)
+returns text language sql stable set search_path = public, extensions as $$
+  select trim(regexp_replace(lower(unaccent(coalesce(a, ''))), '[^a-z]+', ' ', 'g'));
+$$;
+create or replace function public.es_su_apellido(suyo text, escrito text)
+returns boolean language sql stable set search_path = public as $$
+  select public.apellido_llano(suyo) <> ''
+     and starts_with(public.apellido_llano(escrito) || ' ', public.apellido_llano(suyo) || ' ');
+$$;
+
+-- Busca un egresado por su matrícula completa y su primer apellido. No dice cuál de los dos está mal. personas = lugares que ya registró (0 = todavía no se registra).
+-- No devuelve los nombres de los acompañantes: quien consulta solo sabe la matrícula y el apellido.
+create function public.buscar_egresado(q text, p_apellido text)
 returns table (matricula text, nombre text, programa text, personas int)
 language sql stable security definer set search_path = public as $$
   select e.matricula, e.nombre, e.programa, coalesce(c.personas, 0)
     from public.egresados e left join public.confirmaciones c using (matricula)
    where char_length(public.matricula_limpia(q)) >= 4
      and public.matricula_limpia(e.matricula) = public.matricula_limpia(q)
+     and public.es_su_apellido(e.apellido, p_apellido)
    limit 1;
 $$;
 
@@ -149,7 +165,7 @@ $$;
 
 -- Registra a un egresado una sola vez. Si hay acompañantes o lugar accesible, pide su consentimiento.
 create or replace function public.confirmar_asistencia(
-  p_matricula text, p_lugar_accesible boolean, p_acompanantes jsonb, p_consentimiento boolean default false)
+  p_matricula text, p_apellido text, p_lugar_accesible boolean, p_acompanantes jsonb, p_consentimiento boolean default false)
 returns json
 language plpgsql security definer set search_path = public as $$
 declare
@@ -166,7 +182,8 @@ begin
   if (now() at time zone 'America/Mexico_City')::date > v_hasta then raise exception 'registro_cerrado'; end if;
 
   select e.matricula into v_mat from public.egresados e
-   where public.matricula_limpia(e.matricula) = public.matricula_limpia(p_matricula);
+   where public.matricula_limpia(e.matricula) = public.matricula_limpia(p_matricula)
+     and public.es_su_apellido(e.apellido, p_apellido);
   if v_mat is null then raise exception 'matricula_no_encontrada'; end if;
   if exists (select 1 from public.confirmaciones where matricula = v_mat) then raise exception 'ya_registrado'; end if;
 
@@ -203,14 +220,16 @@ end;
 $$;
 
 revoke all on function public.matricula_limpia(text) from public;
-revoke all on function public.buscar_egresado(text) from public;
+revoke all on function public.apellido_llano(text) from public, anon, authenticated;
+revoke all on function public.es_su_apellido(text, text) from public, anon, authenticated;
+revoke all on function public.buscar_egresado(text, text) from public;
 revoke all on function public.estado_evento() from public;
 revoke all on function public.camara_abierta() from public;
-revoke all on function public.confirmar_asistencia(text, boolean, jsonb, boolean) from public;
-grant execute on function public.buscar_egresado(text) to anon, authenticated;
+revoke all on function public.confirmar_asistencia(text, text, boolean, jsonb, boolean) from public;
+grant execute on function public.buscar_egresado(text, text) to anon, authenticated;
 grant execute on function public.estado_evento() to anon, authenticated;
 grant execute on function public.camara_abierta() to anon, authenticated;
-grant execute on function public.confirmar_asistencia(text, boolean, jsonb, boolean) to anon, authenticated;
+grant execute on function public.confirmar_asistencia(text, text, boolean, jsonb, boolean) to anon, authenticated;
 
 -- ---------- Conexión con Lealit (pase en el celular y escaneo en la entrada) ----------
 -- Lealit pide los datos con un secreto que solo conoce su servidor. Aquí se guarda únicamente su huella.

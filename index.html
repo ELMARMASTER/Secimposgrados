@@ -105,7 +105,7 @@
   <div class="ancho confirmar__reja">
     <div class="confirmar__forma">
       <h2 class="titulo">Confirma tu <em class="firma">asistencia</em></h2>
-      <p class="entrada">Solo necesitas tu matrícula. Al final tienes tu pase con código QR.<span data-dato="limite"></span></p>
+      <p class="entrada">Solo necesitas tu matrícula y tu primer apellido. Al final tienes tu pase con código QR.<span data-dato="limite"></span></p>
 
       <ol class="pasos" id="pasos" aria-label="Avance">
         <li data-paso="1"><svg aria-hidden="true"><use href="#huella"/></svg><span>Búscate</span></li>
@@ -122,7 +122,10 @@
           <p class="nota" id="cierre" hidden></p>
           <label class="etiqueta" for="busca">Tu matrícula</label>
           <input class="campo campo--grande" id="busca" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="search" maxlength="40" aria-describedby="busca-ayuda">
-          <p class="ayuda" id="busca-ayuda">Escríbela completa, con este formato: <strong data-dato="matricula"></strong>. Tu nombre y tu posgrado aparecen solos.</p>
+          <p class="ayuda" id="busca-ayuda">Escríbela completa, con este formato: <strong data-dato="matricula"></strong>.</p>
+          <label class="etiqueta" for="apellido">Tu primer apellido</label>
+          <input class="campo campo--grande" id="apellido" type="text" autocomplete="family-name" autocapitalize="words" spellcheck="false" enterkeyhint="search" maxlength="60" aria-describedby="apellido-ayuda">
+          <p class="ayuda" id="apellido-ayuda">Es para confirmar que eres tú. Tu nombre y tu posgrado aparecen solos.</p>
           <p class="ayuda" id="busca-prueba" hidden></p>
           <div aria-live="polite">
             <div class="hallazgo" id="found" hidden>

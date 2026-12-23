@@ -30,9 +30,9 @@
   // Egresados de ejemplo para el modo de prueba (con base de datos se usa la tabla egresados).
   // Karla ya está registrada desde otro equipo, para ver ese caso.
   const EJEMPLOS = [
-    { mat: 'RENAPS-0142', name: 'Ana Gómez Ruiz', prog: 'Maestría en Administración de los Servicios de Enfermería' },
-    { mat: 'RENAPS-0217', name: 'Luis Pérez Morales', prog: 'Doctorado en Alta Dirección de los Servicios de Enfermería' },
-    { mat: 'RENAPS-0309', name: 'Karla Díaz Torres', prog: 'Especialidad en Fisiopatología del Pie Diabético', personas: 3 }
+    { mat: 'RENAPS-0142', name: 'Ana Gómez Ruiz', ape: 'Gómez', prog: 'Maestría en Administración de los Servicios de Enfermería' },
+    { mat: 'RENAPS-0217', name: 'Luis Pérez Morales', ape: 'Pérez', prog: 'Doctorado en Alta Dirección de los Servicios de Enfermería' },
+    { mat: 'RENAPS-0309', name: 'Karla Díaz Torres', ape: 'Díaz', prog: 'Especialidad en Fisiopatología del Pie Diabético', personas: 3 }
   ];
 
   // ---------- Datos que se llenan en config.js ----------
@@ -210,7 +210,7 @@
       const b = document.createElement('button');
       b.type = 'button';
       b.textContent = p.name.split(' ')[0];
-      b.addEventListener('click', () => { $('busca').value = p.mat; buscar(p.mat, true); });
+      b.addEventListener('click', () => { $('busca').value = p.mat; $('apellido').value = p.ape; buscar(true); });
       ayuda.append(i ? (i === EJEMPLOS.length - 1 ? ' o ' : ', ') : '', b);
     });
     ayuda.append(', que ya está registrada.');
@@ -223,30 +223,33 @@
 
   // La matrícula se compara sin guiones, espacios ni mayúsculas
   const limpia = (m) => m.toUpperCase().replace(/[^A-Z0-9]/g, '');
-  const LARGO = limpia(C.matriculaEjemplo).length;
+  // El apellido, sin acentos ni mayúsculas. También se acepta si escriben los dos apellidos. (La base hace lo mismo)
+  const llano = (a) => a.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z]+/g, ' ').trim();
+  const esSuApellido = (suyo, escrito) => (llano(escrito) + ' ').startsWith(llano(suyo) + ' ');
   const leerRegistro = (mat) => { try { return JSON.parse(store.get('secim-rsvp-' + mat, 'null')); } catch (e) { return null; } };
 
   let searchSeq = 0, searchTimer = 0;
   // avisar: la persona pidió buscar (Enter); si solo está escribiendo, el «no encontramos» espera a que termine
-  async function buscar(q, avisar) {
+  async function buscar(avisar) {
+    const q = $('busca').value.trim(), apellido = $('apellido').value.trim();
     const seq = ++searchSeq;
     let person = null, fallo = false;
     if (sb) {
       try {
-        const r = (await rpc('buscar_egresado', { q }))[0];
-        person = r ? { mat: r.matricula, name: r.nombre, prog: r.programa, personas: r.personas || 0 } : null;
+        const r = (await rpc('buscar_egresado', { q, p_apellido: apellido }))[0];
+        person = r ? { mat: r.matricula, name: r.nombre, prog: r.programa, ape: apellido, personas: r.personas || 0 } : null;
       } catch (e) { fallo = true; }
     } else if (C.prueba) {
-      const e = EJEMPLOS.find((p) => limpia(p.mat) === limpia(q));
+      const e = EJEMPLOS.find((p) => limpia(p.mat) === limpia(q) && esSuApellido(p.ape, apellido));
       const r = e && leerRegistro(e.mat);
       person = e ? { ...e, personas: r ? 1 + r.acompanantes.length : e.personas || 0 } : null;
     } else fallo = true;
     if (seq !== searchSeq) return; // llegó una búsqueda más reciente
     state.person = person;
-    state.searched = !!avisar || limpia(q).length >= LARGO;
+    state.searched = !!avisar;
     $('not-found').textContent = fallo
-      ? 'No pudimos conectar para buscar tu matrícula. Revisa tu conexión e inténtalo de nuevo.'
-      : 'No encontramos esa matrícula. Revisa que esté completa. Si sigue sin aparecer, llama a SECIM al 961 272 5497.';
+      ? 'No pudimos conectar para buscarte. Revisa tu conexión e inténtalo de nuevo.'
+      : 'No encontramos esa matrícula con ese apellido. Revisa que la matrícula esté completa y que sea tu primer apellido. Si sigue sin aparecer, llama a SECIM al 961 272 5497.';
     render();
     if (person && person.personas) avisarYaRegistrado();
   }
@@ -267,7 +270,7 @@
   function verPase() {
     const r = leerRegistro(state.person.mat);
     if (!r || 1 + r.acompanantes.length !== state.person.personas) {
-      // Se registró en otro equipo: los nombres de sus acompañantes no se muestran a quien solo sabe la matrícula
+      // Se registró en otro equipo: los nombres de sus acompañantes no se muestran a quien solo sabe la matrícula y el apellido
       vaciar();
       state.companions = Math.min(MAX_COMPANIONS, state.person.personas - 1);
       state.ajeno = true;
@@ -327,6 +330,7 @@
   async function guardarRegistro(person) {
     const registro = {
       matricula: person.mat,
+      apellido: person.ape,
       egresado: person.name,
       programa: person.prog,
       lugarAccesible: $('me-access').checked,
@@ -336,6 +340,7 @@
     if (sb) {
       const res = await rpc('confirmar_asistencia', {
         p_matricula: registro.matricula,
+        p_apellido: registro.apellido,
         p_lugar_accesible: registro.lugarAccesible,
         p_acompanantes: registro.acompanantes.map((a) => ({ nombre: a.nombre, lugar_accesible: a.lugarAccesible })),
         p_consentimiento: consentOk()
@@ -487,15 +492,19 @@
     if (r.top < 70 || r.top > innerHeight * 0.6) scrollTo({ top: scrollY + r.top - 100, behavior: quieto ? 'auto' : 'smooth' });
   }
 
-  $('busca').addEventListener('input', (e) => {
-    const q = e.target.value.trim();
+  const listo = () => limpia($('busca').value).length >= 4 && llano($('apellido').value).length >= 2;
+  ['busca', 'apellido'].forEach((id) => $(id).addEventListener('input', () => {
     clearTimeout(searchTimer);
     searchSeq++;
     if (state.person || state.searched) { state.person = null; state.searched = false; render(); }
-    if (limpia(q).length < 4) return;
-    // Hay matrículas de 3 dígitos que son el principio de otras de 4: si va corta, espera a que termine de escribir
-    searchTimer = setTimeout(() => buscar(q), limpia(q).length < LARGO ? 1500 : sb ? 450 : 120);
-  });
+    if (!listo()) return;
+    // Busca al dejar de escribir; si no aparece y ya no escribe más, avisa
+    searchTimer = setTimeout(async () => {
+      const mia = searchSeq + 1;
+      await buscar();
+      if (!state.person && searchSeq === mia) searchTimer = setTimeout(() => buscar(true), 1800);
+    }, sb ? 450 : 120);
+  }));
   let llenando = ''; // matrícula que se está llenando: si regresa al paso 1 no pierde lo que escribió
   const seguir = () => {
     if (state.person.personas) { verPase(); return; }
@@ -528,7 +537,7 @@
     // Enter avanza al paso siguiente; solo el último paso guarda
     if (state.paso === 1) {
       clearTimeout(searchTimer);
-      if (state.person) seguir(); else if ($('busca').value.trim()) buscar($('busca').value.trim(), true);
+      if (state.person) seguir(); else if (listo()) buscar(true); else $(limpia($('busca').value).length < 4 ? 'busca' : 'apellido').focus();
       return;
     }
     if (state.paso === 2) { if (nombresCompletos()) irA(3); return; }
@@ -556,7 +565,7 @@
     }
     state.saving = false;
     // Alguien lo registró mientras tanto (por ejemplo, en otro celular)
-    if (repetido) { irA(1, false); buscar(state.person.mat, true); return; }
+    if (repetido) { irA(1, false); buscar(true); return; }
     if (!ok) { render(); return; }
     state.person.personas = 1 + state.companions;
     state.confirmed = true;
@@ -578,13 +587,14 @@
   (function recuperar() {
     const r = leerRegistro(store.get('secim-mi-pase', ''));
     if (!r || !r.egresado) return;
-    state.person = { mat: r.matricula, name: r.egresado, prog: r.programa, personas: 1 + r.acompanantes.length };
+    state.person = { mat: r.matricula, name: r.egresado, prog: r.programa, ape: r.apellido || '', personas: 1 + r.acompanantes.length };
     $('busca').value = r.matricula;
+    $('apellido').value = r.apellido || '';
     cargar(r);
     state.confirmed = true;
     state.paso = 4;
     // SECIM pudo cambiar o reabrir su registro: manda lo que diga la base
-    if (sb) rpc('buscar_egresado', { q: r.matricula }).then(([e]) => {
+    if (sb && r.apellido) rpc('buscar_egresado', { q: r.matricula, p_apellido: r.apellido }).then(([e]) => {
       if (!e || e.personas === undefined || e.personas === state.person.personas || !state.confirmed) return;
       store.del('secim-rsvp-' + r.matricula);
       state.person.personas = e.personas;
