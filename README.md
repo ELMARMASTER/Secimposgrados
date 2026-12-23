@@ -14,7 +14,7 @@ HTML · CSS · JavaScript · Supabase. No necesita compilarse.
 - `camara.js`: cámara desechable y álbum.
 - `aviso-de-privacidad.html`: aviso de privacidad (borrador, faltan los datos entre corchetes).
 - `supabase/`: esquema SQL de la base de datos.
-- `assets/`: imágenes. En `assets/garra/` está Garra graduado por capas (cuerpo, brazo y posturas, todas de 672 × 1164). En `assets/programa/` cada momento tiene dos capas: `-fondo.webp` y `-garra.webp`, del mismo tamaño. `assets/vendor/qrcode.js` dibuja el QR (qrcode-generator, licencia MIT).
+- `assets/`: imágenes. En `assets/garra/` están las fotos de Garra graduado que entregó SECIM (1024 × 1536, fondo transparente) en piezas: `-cuerpo`, `-cabeza` y, donde hace falta, `-antebrazo`, `-manga` o `-delante`. En `assets/programa/` cada foto (900 × 1364) lleva `-fondo` y `-cabeza`; `foto.webp` va completa. Las piezas solo giran, no se deforman; sus ejes están en `styles.css`. `assets/vendor/qrcode.js` dibuja el QR (qrcode-generator, licencia MIT).
 
 ## Qué se llena en `config.js`
 

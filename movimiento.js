@@ -338,19 +338,26 @@
   }, { threshold: .35 }).observe(escenario);
 
   // ---------- Garra cambia de postura ----------
-  // Saluda con una mano, explica y saluda con la otra; al abrir una pregunta, la explica.
-  const garraDudas = $('garra-dudas'), POSES = ['saluda', 'explica', 'otra', 'explica'];
-  let pose = 0, relojPose = 0, garraALaVista = false;
-  function posar(nombre) {
-    clearTimeout(relojPose);
-    if (garraDudas.dataset.pose !== nombre) {
-      garraDudas.dataset.pose = nombre;
-      if (garraDudas.animate && !quieto) garraDudas.animate([{ transform: 'none' }, { transform: 'scale(1.05, .93)', offset: .25 }, { transform: 'translateY(-5%) scale(.97, 1.04)', offset: .55 }, { transform: 'scale(1.02, .98)', offset: .85 }, { transform: 'none' }], { duration: 560, easing: 'ease-in-out' });
+  // Cada tanto da un brinquito y pasa a la siguiente foto. Solo se mueve la que está a la vista (ver .es-pose en styles.css).
+  function turnar(garra, orden, cada) {
+    const poses = $$('.garra__pose', garra).map((el) => ({ el, nombre: el.dataset.figura }));
+    let i = 0, reloj = 0, aLaVista = false;
+    function posar(nombre) {
+      clearTimeout(reloj);
+      const cambia = garra.dataset.pose !== nombre;
+      garra.dataset.pose = nombre;
+      poses.forEach((p) => p.el.classList.toggle('es-pose', p.nombre === nombre));
+      if (cambia && garra.animate && !quieto) garra.animate([{ translate: '0 0' }, { translate: '0 -14px', offset: .45 }, { translate: '0 0' }], { duration: 620, easing: 'ease-in-out' });
+      if (aLaVista && !quieto && orden.length > 1) reloj = setTimeout(() => { i = (i + 1) % orden.length; posar(orden[i]); }, cada);
     }
-    if (garraALaVista && !quieto) relojPose = setTimeout(() => { pose = (pose + 1) % POSES.length; posar(POSES[pose]); }, nombre === 'explica' ? 4200 : 5200);
+    posar(orden[0]);
+    new IntersectionObserver(([e]) => { aLaVista = e.isIntersecting; posar(garra.dataset.pose); }, { threshold: .15 }).observe(garra);
+    return { posar: (nombre) => { i = Math.max(0, orden.indexOf(nombre)); if (aLaVista) posar(nombre); } };
   }
-  new IntersectionObserver(([e]) => { garraALaVista = e.isIntersecting; posar(garraDudas.dataset.pose); }, { threshold: .25 }).observe(garraDudas);
-  $$('.dudas details').forEach((d) => d.addEventListener('toggle', () => { if (d.open && garraALaVista) { pose = 1; posar('explica'); } }));
+  if ($$('.garra__pose', $('portada-garra')).length) turnar($('portada-garra'), ['festeja', 'diploma'], 8800);
+  const dudas = turnar($('garra-dudas'), ['diploma', 'festeja', 'birrete', 'carpeta'], 5600);
+  // Al abrir una pregunta, Garra te mira
+  $$('.dudas details').forEach((d) => d.addEventListener('toggle', () => { if (d.open) dudas.posar('birrete'); }));
 
   // ---------- Video del recinto: se reproduce solo, sin sonido y en bucle, mientras está a la vista ----------
   function ponerVideo(origen) {

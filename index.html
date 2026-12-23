@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400..800&family=Yellowtail&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="assets/canon-noche.webp">
-<link rel="preload" as="image" href="assets/garra/cuerpo.webp">
+<link rel="preload" as="image" href="assets/garra/festeja-cuerpo.webp">
 <link rel="stylesheet" href="styles.css">
 <script>document.documentElement.classList.add('js')</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js" defer></script>
@@ -66,7 +66,7 @@
     <div class="portada__velo"></div>
   </div>
   <div class="portada__birretes" id="birretes" aria-hidden="true"><svg><use href="#i-birrete"/></svg><svg><use href="#i-birrete"/></svg><svg><use href="#i-birrete"/></svg><svg><use href="#i-birrete"/></svg></div>
-  <div class="portada__garra garra" id="portada-garra" role="img" aria-label="Garra, el león de SECIM, saluda con toga, estola y birrete de graduado"><div class="garra__pose garra__pose--saluda"><img class="garra__brazo" src="assets/garra/brazo.webp" alt="" width="672" height="1164" fetchpriority="high"><img src="assets/garra/cuerpo.webp" alt="" width="672" height="1164" fetchpriority="high"><img class="garra__risa" src="assets/garra/risa.webp" alt="" width="672" height="1164" fetchpriority="high"></div></div>
+  <div class="portada__garra garra" id="portada-garra" data-pose="festeja" role="img" aria-label="Garra, el león de SECIM, festeja con toga, estola y birrete de graduado"><div class="garra__pose garra__pose--festeja" data-figura="festeja"><img src="assets/garra/festeja-cuerpo.webp" alt="" width="1024" height="1536" fetchpriority="high"><img class="antebrazo" src="assets/garra/festeja-antebrazo.webp" alt="" width="1024" height="1536" fetchpriority="high"><img src="assets/garra/festeja-manga.webp" alt="" width="1024" height="1536" fetchpriority="high"><img class="cabeza" src="assets/garra/festeja-cabeza.webp" alt="" width="1024" height="1536" fetchpriority="high"></div><div class="garra__pose garra__pose--diploma" data-figura="diploma"><img src="assets/garra/diploma-cuerpo.webp" alt="" width="1024" height="1536" loading="lazy"><img class="cabeza" src="assets/garra/diploma-cabeza.webp" alt="" width="1024" height="1536" loading="lazy"><img src="assets/garra/diploma-delante.webp" alt="" width="1024" height="1536" loading="lazy"></div></div>
 
   <div class="portada__texto ancho">
     <h1 id="nombre"><span class="invita"><em class="firma">Te invitamos a la</em></span> <span>Clausura de</span> <span class="oro">Posgrados</span> <span>2027</span></h1>
@@ -244,7 +244,7 @@
   </div>
 
   <dialog class="ventana" id="ya" aria-labelledby="ya-titulo">
-    <img class="ventana__garra" src="assets/garra/explica.webp" alt="" width="672" height="1164" loading="lazy">
+    <img class="ventana__garra" src="assets/garra/carpeta.webp" alt="" width="1024" height="1536" loading="lazy">
     <div>
       <h3 id="ya-titulo"></h3>
       <p id="ya-texto"></p>
@@ -270,10 +270,8 @@
           <li class="escena escena--recepcion" data-ambiente="brillos">
             <div class="escena__cuadro">
               <div class="escena__marco">
-                <img class="escena__fondo" src="assets/programa/recepcion-fondo.webp" alt="" width="960" height="1280" loading="lazy">
-                <span class="halo"></span>
+                <div class="escena__vida"><img src="assets/programa/recepcion-fondo.webp" alt="Garra, de traje, da la bienvenida en el vestíbulo entre flores azules y blancas" width="900" height="1364" loading="lazy"><img class="cabeza" src="assets/programa/recepcion-cabeza.webp" alt="" width="900" height="1364" loading="lazy"></div>
               </div>
-              <div class="escena__capa"><img class="escena__garra" src="assets/programa/recepcion-garra.webp" alt="Garra recibe a las familias en la entrada con un pase dorado" width="960" height="1280" loading="lazy"></div>
               <canvas class="escena__aire" aria-hidden="true"></canvas>
               <div class="escena__faldon">
                 <span class="momentos__hora" data-horario="0"></span>
@@ -286,10 +284,9 @@
           <li class="escena escena--entrada" data-ambiente="confeti">
             <div class="escena__cuadro">
               <div class="escena__marco">
-                <img class="escena__fondo" src="assets/programa/entrada-fondo.webp" alt="" width="960" height="1280" loading="lazy">
+                <div class="escena__vida"><img src="assets/programa/entrada-fondo.webp" alt="Garra toca la marimba entre bailarinas con vestidos bordados chiapanecos" width="900" height="1364" loading="lazy"><img class="cabeza" src="assets/programa/entrada-cabeza.webp" alt="" width="900" height="1364" loading="lazy"></div>
                 
               </div>
-              <div class="escena__capa"><img class="escena__garra" src="assets/programa/entrada-garra.webp" alt="Garra toca la marimba entre bailarinas con vestidos bordados y papel picado" width="960" height="1280" loading="lazy"></div>
               <canvas class="escena__aire" aria-hidden="true"></canvas>
               <div class="escena__faldon">
                 <span class="momentos__hora" data-horario="1"></span>
@@ -302,10 +299,8 @@
           <li class="escena escena--ceremonia" data-ambiente="polvo">
             <div class="escena__cuadro">
               <div class="escena__marco">
-                <img class="escena__fondo" src="assets/programa/ceremonia-fondo.webp" alt="" width="960" height="1280" loading="lazy">
-                <span class="haz"></span><span class="haz haz--2"></span>
+                <div class="escena__vida"><img src="assets/programa/ceremonia-fondo.webp" alt="Garra da un mensaje desde el podio frente a la generación" width="900" height="1364" loading="lazy"><img class="cabeza" src="assets/programa/ceremonia-cabeza.webp" alt="" width="900" height="1364" loading="lazy"></div>
               </div>
-              <div class="escena__capa"><img class="escena__garra" src="assets/programa/ceremonia-garra.webp" alt="Garra da un mensaje desde el podio frente a la generación" width="960" height="1280" loading="lazy"></div>
               <canvas class="escena__aire" aria-hidden="true"></canvas>
               <div class="escena__faldon">
                 <span class="momentos__hora" data-horario="2"></span>
@@ -318,10 +313,9 @@
           <li class="escena escena--entrega" data-ambiente="brillos">
             <div class="escena__cuadro">
               <div class="escena__marco">
-                <img class="escena__fondo" src="assets/programa/entrega-fondo.webp" alt="" width="960" height="1280" loading="lazy">
+                <div class="escena__vida"><img src="assets/programa/entrega-fondo.webp" alt="Garra entrega un diploma y saluda de mano a un egresado con toga y birrete" width="900" height="1364" loading="lazy"><img class="cabeza" src="assets/programa/entrega-cabeza.webp" alt="" width="900" height="1364" loading="lazy"></div>
                 
               </div>
-              <div class="escena__capa"><img class="escena__garra" src="assets/programa/entrega-garra.webp" alt="Garra entrega un diploma a una egresada con toga y birrete" width="960" height="1280" loading="lazy"></div>
               <canvas class="escena__aire" aria-hidden="true"></canvas>
               <div class="escena__faldon">
                 <span class="momentos__hora" data-horario="3"></span>
@@ -334,10 +328,9 @@
           <li class="escena escena--foto" data-ambiente="confeti">
             <div class="escena__cuadro">
               <div class="escena__marco">
-                <img class="escena__fondo" src="assets/programa/foto-fondo.webp" alt="" width="960" height="1280" loading="lazy">
+                <div class="escena__vida"><img src="assets/programa/foto.webp" alt="Garra abraza a una familia mientras vuelan los birretes" width="900" height="1364" loading="lazy"></div>
                 <span class="flash"></span>
               </div>
-              <div class="escena__capa"><img class="escena__garra" src="assets/programa/foto-garra.webp" alt="Garra abraza a una familia mientras vuelan los birretes" width="960" height="1280" loading="lazy"></div>
               <canvas class="escena__aire" aria-hidden="true"></canvas>
               <div class="escena__faldon">
                 <span class="momentos__hora" data-horario="4"></span>
@@ -350,10 +343,9 @@
           <li class="escena escena--comida" data-ambiente="vapor">
             <div class="escena__cuadro">
               <div class="escena__marco">
-                <img class="escena__fondo" src="assets/programa/comida-fondo.webp" alt="" width="960" height="1280" loading="lazy">
+                <div class="escena__vida"><img src="assets/programa/comida-fondo.webp" alt="Garra come en la mesa con un grupo de graduados" width="900" height="1364" loading="lazy"><img class="cabeza" src="assets/programa/comida-cabeza.webp" alt="" width="900" height="1364" loading="lazy"></div>
                 
               </div>
-              <div class="escena__capa"><img class="escena__garra" src="assets/programa/comida-garra.webp" alt="Garra ofrece un plato junto a una mesa con tamales, tacos y una olla de barro" width="960" height="1280" loading="lazy"></div>
               <canvas class="escena__aire" aria-hidden="true"></canvas>
               <div class="escena__faldon">
                 <span class="momentos__hora" data-horario="5"></span>
@@ -372,7 +364,7 @@
       </div>
       <div class="sendero" id="sendero" aria-hidden="true">
         <div class="sendero__huellas" id="huellas"></div>
-        <img class="sendero__garra" id="garra-camina" src="assets/garra-camina.webp" alt="" loading="lazy" width="461" height="858">
+        <img class="sendero__garra" id="garra-camina" src="assets/garra-camina.webp" alt="" loading="lazy" width="344" height="620">
       </div>
     </div>
   </div>
@@ -625,7 +617,7 @@
 <!-- DUDAS -->
 <section id="dudas" class="dudas">
   <div class="ancho dudas__reja">
-    <div class="dudas__garra"><div class="garra" id="garra-dudas" data-pose="saluda" role="img" aria-label="Garra, con toga y birrete, saluda y responde tus dudas"><div class="garra__pose garra__pose--saluda"><img class="garra__brazo" src="assets/garra/brazo.webp" alt="" width="672" height="1164" loading="lazy"><img src="assets/garra/cuerpo.webp" alt="" width="672" height="1164" loading="lazy"><img class="garra__risa" src="assets/garra/risa.webp" alt="" width="672" height="1164" loading="lazy"></div><div class="garra__pose garra__pose--explica"><img src="assets/garra/explica.webp" alt="" width="672" height="1164" loading="lazy"></div></div></div>
+    <div class="dudas__garra"><div class="garra" id="garra-dudas" data-pose="diploma" role="img" aria-label="Garra, con toga y birrete, te entrega tu diploma y responde tus dudas"><div class="garra__pose garra__pose--diploma" data-figura="diploma"><img src="assets/garra/diploma-cuerpo.webp" alt="" width="1024" height="1536" loading="lazy"><img class="cabeza" src="assets/garra/diploma-cabeza.webp" alt="" width="1024" height="1536" loading="lazy"><img src="assets/garra/diploma-delante.webp" alt="" width="1024" height="1536" loading="lazy"></div><div class="garra__pose garra__pose--festeja" data-figura="festeja"><img src="assets/garra/festeja-cuerpo.webp" alt="" width="1024" height="1536" loading="lazy"><img class="antebrazo" src="assets/garra/festeja-antebrazo.webp" alt="" width="1024" height="1536" loading="lazy"><img src="assets/garra/festeja-manga.webp" alt="" width="1024" height="1536" loading="lazy"><img class="cabeza" src="assets/garra/festeja-cabeza.webp" alt="" width="1024" height="1536" loading="lazy"></div><div class="garra__pose garra__pose--birrete" data-figura="birrete"><img src="assets/garra/birrete-cuerpo.webp" alt="" width="1024" height="1536" loading="lazy"><img class="cabeza" src="assets/garra/birrete-cabeza.webp" alt="" width="1024" height="1536" loading="lazy"></div><div class="garra__pose garra__pose--carpeta" data-figura="carpeta"><img src="assets/garra/carpeta-cuerpo.webp" alt="" width="1024" height="1536" loading="lazy"><img class="cabeza" src="assets/garra/carpeta-cabeza.webp" alt="" width="1024" height="1536" loading="lazy"></div></div></div>
     <div class="dudas__lista">
       <h2 class="titulo sube">Garra resuelve <em class="firma">tus dudas</em></h2>
       <details name="dudas" open><summary>¿Cuántas personas pueden acompañarme?</summary><p>Hasta 3, así que serán 4 personas contigo. Escribe el nombre de cada una para que aparezca en la lista de acceso.</p><p><a class="dudas__ws" data-ws="quiero llevar más de 3 acompañantes. ¿Qué puedo hacer?" href="tel:+529612725497"><svg aria-hidden="true"><use href="#i-ws"/></svg>Necesito más lugares</a></p></details>
